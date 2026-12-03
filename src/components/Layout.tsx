@@ -266,7 +266,10 @@ function CartBar() {
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="relative isolate flex min-h-dvh flex-col bg-wine">
+      {/* Foto de fundo do site inteiro: fixa, apagada e tingida de vinho */}
+      <img src="fundo-carnes.jpg" alt="" aria-hidden className="pointer-events-none fixed inset-0 -z-10 h-full w-full object-cover opacity-[0.22] mix-blend-luminosity" />
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-b from-wine/30 via-wine/55 to-wine/80" aria-hidden />
       <Header />
       <main className="flex-1 pb-20 md:pb-0">{children}</main>
       <Footer />
