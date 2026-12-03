@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { LuClock, LuFacebook, LuInstagram, LuMapPin, LuMessageCircle, LuPhone, LuSearch, LuShoppingBag } from 'react-icons/lu';
-import { money, onSale, phoneMask } from '../lib/format';
+import { money, onSale, phoneMask, safeUrl } from '../lib/format';
 import { Link, navigate, useRoute } from '../lib/router';
 import { waLink } from '../lib/whatsapp';
 import { useCart } from '../state/cart';
@@ -14,7 +14,7 @@ import { Button, cx, EmptyState } from './ui';
 export function BrandMark({ light }: { light?: boolean }) {
   const { settings } = useStore();
   const name = settings?.name || 'Vaca Trem';
-  if (settings?.logo_url) return <img src={settings.logo_url} alt={name} className="h-10 w-auto object-contain md:h-11" />;
+  if (safeUrl(settings?.logo_url)) return <img src={safeUrl(settings?.logo_url)} alt={name} className="h-10 w-auto object-contain md:h-11" />;
   return (
     <span className="flex items-center gap-2.5">
       <span className="flex size-10 items-center justify-center overflow-hidden rounded-md" aria-hidden><img src="boi.svg" alt="" className="h-full w-full object-contain" /></span>
@@ -47,7 +47,7 @@ function TopBar() {
         </span>
         <span className="hidden items-center gap-5 md:flex">
           {settings.address && (
-            <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-white">
+            <a href={safeUrl(settings.maps_url) || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-white">
               <LuMapPin className="size-3.5" /> {settings.address}
             </a>
           )}
@@ -229,7 +229,7 @@ function Footer() {
             <h3 className="mb-1 font-display text-lg font-semibold">Contato</h3>
             {settings.whatsapp && <a href={waLink(settings.whatsapp, 'Olá! Vim pelo site.')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/70 hover:text-white"><LuMessageCircle className="size-4 shrink-0" /> {waDisplay(settings.whatsapp)}</a>}
             {settings.phone && <a href={`tel:${settings.phone.replace(/\D/g, '')}`} className="flex items-center gap-2 text-white/70 hover:text-white"><LuPhone className="size-4 shrink-0" /> {settings.phone}</a>}
-            {settings.address && <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2 text-white/70 hover:text-white"><LuMapPin className="mt-0.5 size-4 shrink-0" /> {settings.address}</a>}
+            {settings.address && <a href={safeUrl(settings.maps_url) || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2 text-white/70 hover:text-white"><LuMapPin className="mt-0.5 size-4 shrink-0" /> {settings.address}</a>}
           </div>
         )}
         {settings.hours.length > 0 && (

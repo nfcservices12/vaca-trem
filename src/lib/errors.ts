@@ -39,7 +39,10 @@ export function errorMessage(e: unknown): string {
     if (m.includes('password should be')) return 'A senha precisa ter pelo menos 6 caracteres.';
     if (m.includes('rate limit')) return 'Muitas tentativas. Aguarde um pouco e tente de novo.';
     if (m.includes('duplicate key') && m.includes('slug')) return 'Já existe uma categoria com esse nome.';
-    if (m.includes('promo_price')) return 'O preço promocional precisa ser menor que o preço normal.';
+    if (m.includes('promo_price') || m.includes('products_check')) return 'O preço promocional precisa ser menor que o preço normal.';
+    if (m.includes('_url_https') || m.includes('_safe')) return 'Os links precisam começar com https://';
+    if (m.includes('nao_pode_mudar_proprio_acesso')) return 'Você não pode mudar o seu próprio acesso.';
+    if (m.includes('precisa_de_um_admin')) return 'A loja precisa ter pelo menos um administrador.';
     if (e.status === 401 || e.status === 403) return 'Sem permissão. Entre novamente no painel.';
     return e.message;
   }

@@ -3,7 +3,7 @@ import { HoursList } from '../components/Layout';
 import { OpenBadge, RatingBadge } from '../components/StoreFacts';
 import { ProductGrid } from '../components/ProductCard';
 import { ErrorState, GridSkeleton } from '../components/ui';
-import { money, onSale, priceOf, UNIT_LABEL } from '../lib/format';
+import { money, onSale, priceOf, safeUrl, UNIT_LABEL } from '../lib/format';
 import { Link } from '../lib/router';
 import { waLink } from '../lib/whatsapp';
 import { useStore } from '../state/store';
@@ -61,8 +61,8 @@ export function Home() {
             </ul>
           </div>
 
-          {settings.banner_url ? (
-            <img src={settings.banner_url} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
+          {safeUrl(settings.banner_url) ? (
+            <img src={safeUrl(settings.banner_url)} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
           ) : (
             board.length > 0 && <PriceBoard title={deals.length ? 'Ofertas de hoje' : 'Mais pedidos'} items={board} moreTo={deals.length ? '/catalogo?cat=ofertas' : '/catalogo'} />
           )}
@@ -127,7 +127,7 @@ export function Home() {
                 <p className="mt-3 text-[16px] text-smoke">{settings.address}</p>
                 <RatingBadge onLight className="mt-3 !flex w-fit text-[15px]" />
                 <br />
-                <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-10 items-center gap-2 rounded-md border border-ink/20 bg-paper px-4 text-sm font-semibold hover:border-ink">
+                <a href={safeUrl(settings.maps_url) || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-10 items-center gap-2 rounded-md border border-ink/20 bg-paper px-4 text-sm font-semibold hover:border-ink">
                   <LuMapPin className="size-4" /> Abrir no mapa
                 </a>
               </div>

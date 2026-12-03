@@ -23,14 +23,22 @@ Catálogo online, carrinho, pedidos pelo WhatsApp e painel administrativo.
 
 ## Segurança
 
-- Todas as tabelas têm **RLS** ativado. Visitantes só leem produtos, categorias ativas e configurações.
+Revisão completa feita em 03/12/2026, com testes de ataque como visitante, cadastro pendente e funcionário.
+
+- Todas as tabelas têm **RLS** ativado. Visitantes só **leem** produtos, categorias ativas e configurações; não têm nenhuma permissão de escrita.
 - Pedidos só entram pela função `create_order`, que:
-  - **recalcula todos os preços no banco** (ignora qualquer valor enviado pelo navegador);
-  - valida nome, telefone, endereço, forma de pagamento, quantidades e disponibilidade;
-  - limita 3 pedidos por telefone a cada 10 minutos e 15 pedidos por minuto no total.
-- Só equipe/admin leem pedidos; a equipe só altera o **status**.
-- Só o admin libera acessos. Funções de permissão ficam no schema `private` (fora da API).
-- O frontend usa apenas a chave pública (anon). A `service_role` nunca vai para o código.
+  - **recalcula todos os preços no banco** (ignora qualquer preço ou total enviado pelo navegador);
+  - valida nome, telefone, endereço, forma de pagamento, quantidades (0,1 a 30 kg; 1 a 50 unidades), produto repetido e disponibilidade;
+  - limita pedidos **por aparelho/conexão** (3 a cada 10 min e 15 por dia), **por telefone** (3 a cada 10 min) e 40 por minuto no total. O IP não é guardado, só um código embaralhado (`client_ip_hash`).
+- Cadastro novo fica **aguardando liberação**; só o administrador libera. Ninguém muda o próprio acesso e a loja nunca fica sem administrador (trigger `guard_profile_role`).
+- A equipe só altera o **status** dos pedidos; só o administrador apaga pedidos.
+- Links e fotos (Google, Maps, logo, banner, produtos) só aceitam `https://`, no banco e no site. Isso impede que alguém da equipe cole um link `javascript:` para roubar a sessão do administrador.
+- Fotos: bucket `images`, só JPG/PNG/WebP até 5 MB, só a equipe envia ou apaga.
+- Funções de permissão ficam no schema `private` (fora da API). O site usa apenas a chave pública (anon); a `service_role` nunca vai para o código.
+- As migrações do banco ficam em `supabase/migrations/`.
+
+Pendente no painel do Supabase (não dá para mudar pelo código):
+- **Authentication → Attack Protection → proteção contra senhas vazadas** (só nos planos pagos).
 
 ## Banco de dados
 

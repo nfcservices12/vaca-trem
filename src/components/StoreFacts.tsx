@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { LuStar } from 'react-icons/lu';
+import { safeUrl } from '../lib/format';
 import { openStatus } from '../lib/hours';
 import { useStore } from '../state/store';
 import { cx } from './ui';
@@ -40,8 +41,9 @@ export function RatingBadge({ className, onLight }: { className?: string; onLigh
     </>
   );
   const cls = cx('inline-flex items-center gap-2', className);
-  return settings.google_url ? (
-    <a href={settings.google_url} target="_blank" rel="noopener noreferrer" className={cx(cls, 'hover:underline')} aria-label={`Nota ${rating} no Google${reviews ? `, ${reviews} avaliações` : ''}`}>{label}</a>
+  const gUrl = safeUrl(settings.google_url);
+  return gUrl ? (
+    <a href={gUrl} target="_blank" rel="noopener noreferrer" className={cx(cls, 'hover:underline')} aria-label={`Nota ${rating} no Google${reviews ? `, ${reviews} avaliações` : ''}`}>{label}</a>
   ) : (
     <span className={cls}>{label}</span>
   );

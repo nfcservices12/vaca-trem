@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { LuBeef, LuDrumstick, LuFlame, LuHam, LuPackage, LuSandwich, LuUtensils } from 'react-icons/lu';
+import { safeUrl } from '../lib/format';
 import type { Product } from '../types';
 import { cx } from './ui';
 
@@ -17,8 +18,8 @@ const ICON: Record<string, typeof LuBeef> = {
 
 export function ProductImage({ product, categorySlug, className, sizes = 'small' }: { product: Pick<Product, 'image_url' | 'name'>; categorySlug?: string; className?: string; sizes?: 'thumb' | 'small' | 'large' }) {
   const [failed, setFailed] = useState(false);
-  if (product.image_url && !failed) {
-    return <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" onError={() => setFailed(true)} className={cx('h-full w-full object-cover', className)} />;
+  if (safeUrl(product.image_url) && !failed) {
+    return <img src={safeUrl(product.image_url)} alt={product.name} loading="lazy" decoding="async" onError={() => setFailed(true)} className={cx('h-full w-full object-cover', className)} />;
   }
   const Icon = (categorySlug && ICON[categorySlug]) || LuBeef;
   return (

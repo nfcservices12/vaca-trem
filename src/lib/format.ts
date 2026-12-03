@@ -104,3 +104,9 @@ export function normalize(s: string) {
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase();
 }
+
+/** Só deixa passar links https:// (bloqueia javascript:, data: e afins). */
+export function safeUrl(u: string | null | undefined): string | undefined {
+  const t = (u ?? '').trim();
+  return /^https:\/\//i.test(t) ? t : undefined;
+}
