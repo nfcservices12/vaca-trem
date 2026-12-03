@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { LuArrowLeft, LuCircleAlert, LuLock, LuStore, LuTruck } from 'react-icons/lu';
+import { AddressFields } from '../components/AddressFields';
 import { Button, cx, EmptyState, Field, Input, PageLoader, Textarea } from '../components/ui';
+import { cityFromAddress, emptyAddress, formatAddress, type AddressParts } from '../lib/address';
 import { orderErrorMessage } from '../lib/errors';
 import { money, phoneMask, qtyLabel } from '../lib/format';
 import { Link, navigate } from '../lib/router';
@@ -36,6 +38,14 @@ export function Checkout() {
     }
     return { name: saved.name ?? '', phone: saved.phone ?? '', address: saved.address ?? '', fulfillment: 'retirada', payment: '', notes: '' };
   });
+  const [addr, setAddr] = useState<AddressParts>(() => {
+    try {
+      return { ...emptyAddress, ...(JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}').addr ?? {}) };
+    } catch {
+      return emptyAddress;
+    }
+  });
+  const [addrErrors, setAddrErrors] = useState<{ street?: string; number?: string }>({});
   const [errors, setErrors] = useState<FormErrors<CheckoutForm>>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -68,9 +78,18 @@ export function Checkout() {
   const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
     setServerError(null);
-    const e = validateCheckout(form);
+    const storeCity = cityFromAddress(settings.address);
+    const fullAddress = form.fulfillment === 'entrega' ? formatAddress({ ...addr, city: addr.city || (storeCity ? `${storeCity.city} - ${storeCity.uf}` : '') }) : '';
+    const ae: { street?: string; number?: string } = {};
+    if (form.fulfillment === 'entrega') {
+      if (addr.street.trim().length < 3) ae.street = 'Informe a rua.';
+      if (!addr.number.trim()) ae.number = 'Informe o número (ou "s/n").';
+    }
+    setAddrErrors(ae);
+    const e = validateCheckout({ ...form, address: fullAddress });
+    if (Object.keys(ae).length) delete e.address;
     setErrors(e);
-    if (Object.keys(e).length) {
+    if (Object.keys(e).length || Object.keys(ae).length) {
       window.setTimeout(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0);
       return;
     }
@@ -80,13 +99,13 @@ export function Checkout() {
         customer_name: form.name,
         customer_phone: form.phone,
         fulfillment: form.fulfillment,
-        address: form.address,
+        address: fullAddress,
         payment_method: form.payment,
         notes: form.notes,
         items: cart.lines.filter((l) => cart.entries.find((x) => x.productId === l.productId)?.product?.available),
       });
       try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: form.name, phone: form.phone, address: form.address }));
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: form.name, phone: form.phone, addr }));
         sessionStorage.setItem(RECEIPT_KEY, JSON.stringify({ ...receipt, store_name: settings.name }));
       } catch {
         /* ignore */
@@ -144,9 +163,10 @@ export function Checkout() {
               })}
             </div>
             {form.fulfillment === 'entrega' ? (
-              <Field label="Endereço de entrega" htmlFor="address" error={errors.address} hint="Rua, número, bairro e um ponto de referência.">
-                <Textarea id="address" autoComplete="street-address" value={form.address} onChange={(e) => set('address', e.target.value)} invalid={!!errors.address} maxLength={300} className="min-h-20" />
-              </Field>
+              <>
+                <AddressFields value={addr} onChange={(v) => { setAddr(v); setAddrErrors({}); }} store={cityFromAddress(settings.address)} errors={addrErrors} />
+                {errors.address && <p className="text-[13px] font-medium text-blood">{errors.address}</p>}
+              </>
             ) : (
               settings.address && <p className="text-[15px] text-smoke">Retire em <span className="font-semibold text-ink">{settings.address}</span></p>
             )}
