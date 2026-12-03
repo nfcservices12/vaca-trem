@@ -42,7 +42,7 @@ function load(): CartLine[] {
 }
 
 export function clampQty(q: number, weight: boolean) {
-  if (weight) return Math.min(30, Math.max(0.1, Math.round(q * 10) / 10));
+  if (weight) return Math.min(30, Math.max(0.1, Math.round(q * 20) / 20));
   return Math.min(50, Math.max(1, Math.round(q)));
 }
 

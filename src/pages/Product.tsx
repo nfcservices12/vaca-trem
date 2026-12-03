@@ -91,7 +91,7 @@ export function ProductPage({ id }: { id: string }) {
                 <div className="flex items-center gap-4">
                   <Stepper value={qty} unit={product.unit} onChange={setQty} className="w-[190px]" />
                   <span className="text-[14px] text-ash">
-                    {weight ? 'Ajuste de 100 em 100 g' : `${UNIT_LABEL[product.unit]}`}
+                    {weight ? 'Toque no peso para digitar, ou segure o + / −' : `${UNIT_LABEL[product.unit]}`}
                   </span>
                 </div>
               </div>
