@@ -22,9 +22,9 @@ export function ProductImage({ product, categorySlug, className, sizes = 'small'
   }
   const Icon = (categorySlug && ICON[categorySlug]) || LuBeef;
   return (
-    <div className={cx('flex h-full w-full flex-col items-center justify-center gap-2 bg-[#eef0ef] text-ink/25', className)} role="img" aria-label={`${product.name}, sem foto`}>
+    <div className={cx('flex h-full w-full flex-col items-center justify-center gap-2 bg-[radial-gradient(circle_at_50%_40%,#2a2a2a_0%,#141414_70%)] text-tag/70', className)} role="img" aria-label={`${product.name}, sem foto`}>
       <Icon className={sizes === 'large' ? 'size-20 stroke-[1]' : sizes === 'thumb' ? 'size-7 stroke-[1.25]' : 'size-12 stroke-[1]'} />
-      {sizes === 'large' && <span className="text-[13px] text-ash">Foto ainda não cadastrada</span>}
+      {sizes === 'large' && <span className="text-[13px] text-white/50">Foto ainda não cadastrada</span>}
     </div>
   );
 }

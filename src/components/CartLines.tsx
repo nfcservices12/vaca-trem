@@ -16,7 +16,7 @@ export function CartRow({ entry, onNavigate }: { entry: CartEntry; onNavigate?: 
   const slug = categories.find((c) => c.id === p.category_id)?.slug;
   return (
     <li className="flex gap-3 py-4">
-      <Link to={`/produto/${p.id}`} onClick={onNavigate} className="size-[72px] shrink-0 overflow-hidden rounded-md bg-[#eef0ef]">
+      <Link to={`/produto/${p.id}`} onClick={onNavigate} className="size-[72px] shrink-0 overflow-hidden rounded-md bg-[#141414]">
         <ProductImage product={p} categorySlug={slug} sizes="thumb" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-2">

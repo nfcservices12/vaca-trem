@@ -173,7 +173,7 @@ export function Products() {
                   <tr key={p.id} className={cx('transition-colors hover:bg-cream/60', busy === p.id && 'opacity-60')}>
                     <td className="px-4 py-2.5">
                       <Link to={`/admin/produtos/${p.id}`} className="flex items-center gap-3">
-                        <span className="size-11 shrink-0 overflow-hidden rounded-md bg-bone"><ProductImage product={p} categorySlug={c?.slug} sizes="thumb" /></span>
+                        <span className="size-11 shrink-0 overflow-hidden rounded-md bg-[#141414]"><ProductImage product={p} categorySlug={c?.slug} sizes="thumb" /></span>
                         <span className="font-semibold hover:text-blood">{p.name}</span>
                       </Link>
                     </td>
@@ -202,7 +202,7 @@ export function Products() {
             return (
               <li key={p.id} className={cx('flex flex-col gap-3 rounded-[10px] bg-paper p-3 border border-line sm:flex-row sm:items-center', busy === p.id && 'opacity-60')}>
                 <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <Link to={`/admin/produtos/${p.id}`} className="size-16 shrink-0 overflow-hidden rounded-xl bg-bone">
+                  <Link to={`/admin/produtos/${p.id}`} className="size-16 shrink-0 overflow-hidden rounded-xl bg-[#141414]">
                     <ProductImage product={p} categorySlug={c?.slug} sizes="thumb" />
                   </Link>
                   <div className="min-w-0 flex-1">

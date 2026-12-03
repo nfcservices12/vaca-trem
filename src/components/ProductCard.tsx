@@ -45,7 +45,7 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="group flex flex-col rounded-xl bg-paper p-2.5 text-ink">
-      <Link to={`/produto/${product.id}`} className="relative block aspect-square overflow-hidden rounded-lg bg-[#eef0ef]" aria-label={product.name}>
+      <Link to={`/produto/${product.id}`} className="relative block aspect-square overflow-hidden rounded-lg bg-[#141414]" aria-label={product.name}>
         <ProductImage product={product} categorySlug={slug} className="transition-transform duration-500 group-hover:scale-[1.03]" />
         {sale && <span className="absolute left-2 top-2 rounded bg-tag px-1.5 py-0.5 font-display text-[15px] font-bold leading-tight text-blood">-{discountPct(product)}%</span>}
         {!product.available && (

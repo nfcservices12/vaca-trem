@@ -67,7 +67,7 @@ export function ProductPage({ id }: { id: string }) {
       </button>
 
       <div className="grid gap-6 md:grid-cols-2 md:gap-12">
-        <div className="relative aspect-square overflow-hidden rounded-xl bg-[#eef0ef] md:sticky md:top-[150px] md:self-start">
+        <div className="relative aspect-square overflow-hidden rounded-xl bg-[#141414] md:sticky md:top-[150px] md:self-start">
           <ProductImage product={product} categorySlug={category?.slug} sizes="large" />
           {onSale(product) && <span className="absolute left-3 top-3 rounded bg-tag px-2 py-1 font-display text-xl font-bold leading-none text-blood">-{discountPct(product)}%</span>}
         </div>
