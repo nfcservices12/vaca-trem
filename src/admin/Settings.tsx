@@ -21,6 +21,7 @@ export function SettingsPage() {
   const [min, setMin] = useState('');
   const [wa, setWa] = useState('');
   const [newPay, setNewPay] = useState('');
+  const [rating, setRating] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export function SettingsPage() {
     setS(data);
     setFee(money2(data.delivery_fee));
     setMin(money2(data.min_order));
+    setRating(data.google_rating != null ? String(data.google_rating).replace('.', ',') : '');
     setWa(phoneMask(data.whatsapp.replace(/^55(?=\d{10,11}$)/, '')));
   }, [data]);
 
@@ -43,6 +45,8 @@ export function SettingsPage() {
     const feeN = parseMoney(fee) ?? 0;
     const minN = parseMoney(min) ?? 0;
     if (!s.name.trim()) return toast('Informe o nome do açougue.', 'error');
+    const ratingN = rating.trim() ? parseMoney(rating) : null;
+    if (ratingN != null && (ratingN < 0 || ratingN > 5)) return toast('A nota do Google vai de 0 a 5.', 'error');
     if (!s.delivery_enabled && !s.pickup_enabled) return toast('Deixe ao menos entrega ou retirada ativa.', 'error');
     if (s.payment_methods.length === 0) return toast('Cadastre ao menos uma forma de pagamento.', 'error');
     setSaving(true);
@@ -54,6 +58,7 @@ export function SettingsPage() {
         whatsapp: waDigits,
         delivery_fee: feeN,
         min_order: minN,
+        google_rating: ratingN,
         hours: s.hours.filter((h) => h.label.trim() || h.time.trim()).map((h) => ({ label: h.label.trim(), time: h.time.trim() })),
       });
       setS(saved);
@@ -114,6 +119,11 @@ export function SettingsPage() {
             <Field label="Instagram" htmlFor="ig"><Input id="ig" value={s.instagram} onChange={(e) => set('instagram', e.target.value)} placeholder="@vacatrem" /></Field>
             <Field label="Facebook" htmlFor="fb"><Input id="fb" value={s.facebook} onChange={(e) => set('facebook', e.target.value)} placeholder="página ou link" /></Field>
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Nota no Google" htmlFor="gr" hint="Ex.: 4,8. Vazio esconde a nota."><Input id="gr" inputMode="decimal" value={rating} onChange={(e) => setRating(e.target.value)} placeholder="4,8" /></Field>
+            <Field label="Nº de avaliações" htmlFor="gn"><Input id="gn" inputMode="numeric" value={s.google_reviews ?? ''} onChange={(e) => set('google_reviews', e.target.value.replace(/\D/g, '') ? Number(e.target.value.replace(/\D/g, '')) : null)} placeholder="44" /></Field>
+          </div>
+          <Field label="Link do perfil no Google" htmlFor="gu" hint="Opcional. A nota no site abre este link."><Input id="gu" value={s.google_url ?? ''} onChange={(e) => set('google_url', e.target.value)} placeholder="https://maps.app.goo.gl/…" /></Field>
         </Card>
 
         <Card className="flex flex-col gap-3 p-5">

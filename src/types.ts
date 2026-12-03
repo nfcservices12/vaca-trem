@@ -53,6 +53,9 @@ export interface StoreSettings {
   min_order: number;
   payment_methods: string[];
   accepting_orders: boolean;
+  google_rating: number | null;
+  google_reviews: number | null;
+  google_url: string;
 }
 
 export type OrderStatus =

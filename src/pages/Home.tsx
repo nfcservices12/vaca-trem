@@ -1,5 +1,6 @@
 import { LuMapPin, LuMessageCircle, LuStore, LuTruck } from 'react-icons/lu';
 import { HoursList } from '../components/Layout';
+import { OpenBadge, RatingBadge } from '../components/StoreFacts';
 import { ProductGrid } from '../components/ProductCard';
 import { ErrorState, GridSkeleton } from '../components/ui';
 import { money, onSale, priceOf, UNIT_LABEL } from '../lib/format';
@@ -35,6 +36,10 @@ export function Home() {
       <section className="border-b border-white/10 bg-wine-dark">
         <div className="container-page grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
+              <OpenBadge />
+              <RatingBadge />
+            </div>
             <h1 className="max-w-xl font-display text-[44px] font-bold leading-[0.98] tracking-tight text-white sm:text-[56px] lg:text-[64px]">{title}</h1>
             <p className="max-w-md text-[17px] leading-relaxed text-white/75">{subtitle}</p>
             <div className="flex flex-wrap gap-3">
@@ -116,6 +121,8 @@ export function Home() {
               <div>
                 <h2 className="font-display text-[28px] font-bold leading-none">Onde estamos</h2>
                 <p className="mt-3 text-[16px] text-smoke">{settings.address}</p>
+                <RatingBadge onLight className="mt-3 !flex w-fit text-[15px]" />
+                <br />
                 <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-10 items-center gap-2 rounded-md border border-ink/20 bg-paper px-4 text-sm font-semibold hover:border-ink">
                   <LuMapPin className="size-4" /> Abrir no mapa
                 </a>
@@ -123,7 +130,8 @@ export function Home() {
             )}
             {settings.hours.length > 0 && (
               <div className="max-w-sm">
-                <h2 className="mb-3 font-display text-[28px] font-bold leading-none">Horário de funcionamento</h2>
+                <h2 className="mb-2 font-display text-[28px] font-bold leading-none">Horário de funcionamento</h2>
+                <OpenBadge onLight className="mb-3 text-[15px]" />
                 <div className="text-[15px]"><HoursList /></div>
               </div>
             )}

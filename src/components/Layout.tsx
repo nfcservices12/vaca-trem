@@ -8,6 +8,7 @@ import { useStore } from '../state/store';
 import { useUi } from '../state/ui';
 import { CartRow, CartSummary, useCheckoutBlocked } from './CartLines';
 import { Drawer } from './overlay';
+import { OpenBadge, RatingBadge } from './StoreFacts';
 import { Button, cx, EmptyState } from './ui';
 
 export function BrandMark({ light }: { light?: boolean }) {
@@ -37,7 +38,11 @@ function TopBar() {
   return (
     <div className="hidden bg-wine-deep text-[13px] text-white/75 md:block">
       <div className="container-page flex h-9 items-center justify-between gap-6">
-        <span className="flex items-center gap-1.5">{first && (<><LuClock className="size-3.5" /> {first.label}: {first.time}</>)}</span>
+        <span className="flex items-center gap-5">
+          <OpenBadge />
+          {!first && <LuClock className="size-3.5" />}
+          <RatingBadge className="[&_svg]:size-3.5" />
+        </span>
         <span className="flex items-center gap-5">
           {settings.address && (
             <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-white">
@@ -205,6 +210,7 @@ function Footer() {
         <div className="flex flex-col gap-4">
           <BrandMark light />
           {settings.about && <p className="max-w-xs text-sm leading-relaxed text-white/65">{settings.about}</p>}
+          <RatingBadge className="text-sm" />
           {(settings.instagram || settings.facebook) && (
             <div className="flex gap-2">
               {settings.instagram && <a href={socialUrl(settings.instagram, 'instagram')} target="_blank" rel="noopener noreferrer" className="flex size-10 items-center justify-center rounded-md bg-white/10 hover:bg-white/20" aria-label="Instagram"><LuInstagram className="size-5" /></a>}
@@ -227,6 +233,7 @@ function Footer() {
         {settings.hours.length > 0 && (
           <div className="flex flex-col gap-3 text-sm">
             <h3 className="mb-1 font-display text-lg font-semibold">Horário</h3>
+            <OpenBadge className="text-white" />
             <HoursList light />
           </div>
         )}
