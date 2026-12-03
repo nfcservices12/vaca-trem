@@ -33,7 +33,11 @@ export function Home() {
   return (
     <div>
       {/* Abertura: chamada + quadro de preços */}
-      <section className="border-b border-white/10 bg-wine-dark">
+      <section className="relative isolate overflow-hidden border-b border-white/10 bg-wine-dark">
+        {/* Foto de fundo bem suave, escurecida e tingida de vinho */}
+        <img src="fundo-carnes.jpg" alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-30 mix-blend-luminosity" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-wine-dark via-wine-dark/85 to-wine-dark/40" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-wine-dark to-transparent" aria-hidden />
         <div className="container-page grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div className="flex flex-col gap-6">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
