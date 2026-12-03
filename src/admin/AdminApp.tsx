@@ -56,7 +56,7 @@ export default function AdminApp({ route }: { route: Route }) {
 
   if (!profile || profile.role === 'pending') {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-cream px-6">
+      <div className="flex min-h-dvh items-center justify-center bg-cream px-6 text-ink">
         <div className="flex max-w-sm flex-col items-center gap-3 text-center">
           <LuClock className="size-10 text-brass" />
           <h1 className="font-display text-3xl font-bold">Aguardando liberação</h1>

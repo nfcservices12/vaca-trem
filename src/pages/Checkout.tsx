@@ -14,7 +14,7 @@ export const RECEIPT_KEY = 'vt-last-order';
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <fieldset className="border-b border-line pb-8">
+    <fieldset className="border-b border-line pb-8 last:border-0 last:pb-0">
       <legend className="mb-5 flex items-center gap-3">
         <span className="flex size-8 items-center justify-center rounded-md bg-ink font-display text-lg font-bold text-white">{n}</span>
         <span className="font-display text-[26px] font-bold leading-none">{title}</span>
@@ -108,14 +108,14 @@ export function Checkout() {
 
   return (
     <div className="container-page pt-5 md:pt-10">
-      <Link to="/carrinho" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-smoke hover:text-ink">
+      <Link to="/carrinho" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-white/75 hover:text-white">
         <LuArrowLeft className="size-4" /> Voltar ao carrinho
       </Link>
       <h1 className="font-display text-[44px] font-bold leading-none">Finalizar pedido</h1>
-      <p className="mt-2 text-[15px] text-ash">Você paga na retirada ou na entrega. Nada é cobrado pelo site.</p>
+      <p className="mt-2 text-[15px] text-white/65">Você paga na retirada ou na entrega. Nada é cobrado pelo site.</p>
 
       <form onSubmit={submit} noValidate className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
-        <div className="flex max-w-2xl flex-col gap-8">
+        <div className="flex flex-col gap-8 rounded-xl bg-paper p-5 text-ink md:p-8">
           <Step n={1} title="Seus dados">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Nome" htmlFor="name" error={errors.name}>
@@ -170,7 +170,7 @@ export function Checkout() {
           </Step>
         </div>
 
-        <aside className="h-fit rounded-xl border border-line p-5 lg:sticky lg:top-[150px]">
+        <aside className="h-fit rounded-xl bg-paper p-5 text-ink lg:sticky lg:top-[150px]">
           <h2 className="font-display text-2xl font-bold">Seu pedido</h2>
           <ul className="mt-3 flex flex-col gap-3 border-b border-line pb-4 text-[14px]">
             {cart.entries.filter((x) => x.product?.available).map((x) => (

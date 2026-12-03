@@ -12,17 +12,17 @@ import { cx } from './ui';
 const num = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Preço no estilo das plaquinhas do balcão. */
-export function PriceTag({ product, size = 'md' }: { product: Pick<Product, 'price' | 'promo_price' | 'unit'>; size?: 'sm' | 'md' | 'lg' }) {
+export function PriceTag({ product, size = 'md', onDark }: { product: Pick<Product, 'price' | 'promo_price' | 'unit'>; size?: 'sm' | 'md' | 'lg'; onDark?: boolean }) {
   const sale = onSale(product);
   const big = size === 'lg' ? 'text-[44px]' : size === 'md' ? 'text-[28px]' : 'text-[22px]';
   const small = size === 'lg' ? 'text-lg' : 'text-[15px]';
   return (
     <div className="flex flex-col leading-none">
-      {sale && <span className={cx('tabular mb-1 text-ash line-through', size === 'lg' ? 'text-base' : 'text-[13px]')}>R$ {num(product.price)}</span>}
-      <span className={cx('flex items-baseline gap-0.5 font-display font-bold', sale ? 'text-blood' : 'text-ink')}>
+      {sale && <span className={cx('tabular mb-1 line-through', onDark ? 'text-white/55' : 'text-ash', size === 'lg' ? 'text-base' : 'text-[13px]')}>R$ {num(product.price)}</span>}
+      <span className={cx('flex items-baseline gap-0.5 font-display font-bold', sale ? (onDark ? 'text-tag' : 'text-blood') : onDark ? 'text-white' : 'text-ink')}>
         <span className={cx(small, 'font-semibold')}>R$</span>
         <span className={cx('tabular tracking-tight', big)}>{num(priceOf(product))}</span>
-        <span className={cx(small, 'font-semibold text-ash')}>/{UNIT_LABEL[product.unit]}</span>
+        <span className={cx(small, 'font-semibold', onDark ? 'text-white/60' : 'text-ash')}>/{UNIT_LABEL[product.unit]}</span>
       </span>
     </div>
   );
@@ -44,8 +44,8 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="group flex flex-col">
-      <Link to={`/produto/${product.id}`} className="relative block aspect-square overflow-hidden rounded-[10px] bg-[#eef0ef]" aria-label={product.name}>
+    <article className="group flex flex-col rounded-xl bg-paper p-2.5 text-ink">
+      <Link to={`/produto/${product.id}`} className="relative block aspect-square overflow-hidden rounded-lg bg-[#eef0ef]" aria-label={product.name}>
         <ProductImage product={product} categorySlug={slug} className="transition-transform duration-500 group-hover:scale-[1.03]" />
         {sale && <span className="absolute left-2 top-2 rounded bg-tag px-1.5 py-0.5 font-display text-[15px] font-bold leading-tight text-blood">-{discountPct(product)}%</span>}
         {!product.available && (
@@ -54,7 +54,7 @@ export function ProductCard({ product }: { product: Product }) {
           </span>
         )}
       </Link>
-      <div className="flex flex-1 flex-col gap-2 pt-3">
+      <div className="flex flex-1 flex-col gap-2 px-0.5 pt-3">
         <div>
           <Link to={`/produto/${product.id}`} className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink hover:text-blood">
             {product.name}
@@ -87,7 +87,7 @@ export function ProductCard({ product }: { product: Product }) {
 
 export function ProductGrid({ products }: { products: Product[] }) {
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {products.map((p) => (
         <ProductCard key={p.id} product={p} />
       ))}

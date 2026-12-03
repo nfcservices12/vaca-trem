@@ -22,6 +22,9 @@
   --color-tag: #ffd21f;
   --color-brass: #9a7414;
   --color-herb: #2e6b3e;
+  --color-wine: #5e0d13;
+  --color-wine-dark: #470a0e;
+  --color-wine-deep: #2f0609;
 
   --radius-card: 10px;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
@@ -55,10 +58,10 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-paper font-sans text-[15px] leading-normal text-ink antialiased;
+    @apply bg-wine font-sans text-[15px] leading-normal text-white antialiased;
   }
   :focus-visible {
-    outline: 2px solid var(--color-blood);
+    outline: 2px solid var(--color-tag);
     outline-offset: 2px;
   }
   input, select, textarea, button {

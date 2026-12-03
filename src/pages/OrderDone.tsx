@@ -33,7 +33,7 @@ export function OrderDone({ code }: { code: string }) {
         <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-herb text-white"><LuCheck className="size-7" /></span>
         <div>
           <h1 className="font-display text-[40px] font-bold leading-none">Pedido {receipt.code} registrado</h1>
-          <p className="mt-2 text-[16px] text-smoke">{hasWa ? 'Falta um passo: envie o resumo pelo WhatsApp para o açougue confirmar.' : 'O açougue já recebeu e vai falar com você pelo telefone informado.'}</p>
+          <p className="mt-2 text-[16px] text-white/75">{hasWa ? 'Falta um passo: envie o resumo pelo WhatsApp para o açougue confirmar.' : 'O açougue já recebeu e vai falar com você pelo telefone informado.'}</p>
         </div>
       </div>
 
@@ -43,7 +43,7 @@ export function OrderDone({ code }: { code: string }) {
         </a>
       )}
 
-      <div className="mt-8 rounded-xl border border-line p-5 md:p-6">
+      <div className="mt-8 rounded-xl bg-paper p-5 text-ink md:p-6">
         <h2 className="font-display text-2xl font-bold">Resumo</h2>
         <ul className="mt-3 divide-y divide-line text-[15px]">
           {receipt.items.map((it, i) => (
@@ -69,7 +69,7 @@ export function OrderDone({ code }: { code: string }) {
         {receipt.has_weight_items && <p className="mt-3 text-[13px] text-ash">Itens por quilo: o valor final sai na pesagem.</p>}
       </div>
 
-      <Link to="/" className="mt-6 block text-center text-sm font-semibold text-ash hover:text-ink">Voltar ao início</Link>
+      <Link to="/" className="mt-6 block text-center text-sm font-semibold text-white/70 hover:text-white">Voltar ao início</Link>
     </div>
   );
 }

@@ -27,14 +27,14 @@ export function CartPage() {
     <div className="container-page pt-6 md:pt-10">
       <div className="flex items-end justify-between">
         <h1 className="font-display text-[44px] font-bold leading-none">Carrinho</h1>
-        <button onClick={() => setConfirmClear(true)} className="text-sm font-semibold text-ash hover:text-blood">Esvaziar carrinho</button>
+        <button onClick={() => setConfirmClear(true)} className="text-sm font-semibold text-white/70 hover:text-white">Esvaziar carrinho</button>
       </div>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_360px]">
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="h-fit divide-y divide-line rounded-xl bg-paper px-5 text-ink">
           {cart.entries.map((e) => <CartRow key={e.productId} entry={e} />)}
         </ul>
-        <aside className="h-fit rounded-xl border border-line p-5 lg:sticky lg:top-[150px]">
+        <aside className="h-fit rounded-xl bg-paper p-5 text-ink lg:sticky lg:top-[150px]">
           <h2 className="mb-4 font-display text-2xl font-bold">Resumo</h2>
           <CartSummary />
           <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">

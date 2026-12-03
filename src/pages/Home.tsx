@@ -14,7 +14,7 @@ export function Home() {
   if (loading || !settings)
     return (
       <div className="container-page py-10">
-        <div className="mb-10 h-64 animate-pulse rounded-xl bg-bone" />
+        <div className="mb-10 h-64 animate-pulse rounded-xl bg-white/10" />
         <GridSkeleton />
       </div>
     );
@@ -32,22 +32,22 @@ export function Home() {
   return (
     <div>
       {/* Abertura: chamada + quadro de preços */}
-      <section className="border-b border-line bg-cream">
+      <section className="border-b border-white/10 bg-wine-dark">
         <div className="container-page grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div className="flex flex-col gap-6">
-            <h1 className="max-w-xl font-display text-[44px] font-bold leading-[0.98] tracking-tight text-ink sm:text-[56px] lg:text-[64px]">{title}</h1>
-            <p className="max-w-md text-[17px] leading-relaxed text-smoke">{subtitle}</p>
+            <h1 className="max-w-xl font-display text-[44px] font-bold leading-[0.98] tracking-tight text-white sm:text-[56px] lg:text-[64px]">{title}</h1>
+            <p className="max-w-md text-[17px] leading-relaxed text-white/75">{subtitle}</p>
             <div className="flex flex-wrap gap-3">
-              <Link to="/catalogo" className="inline-flex h-12 items-center rounded-md bg-blood px-6 font-semibold text-white hover:bg-blood-dark">Ver catálogo e preços</Link>
+              <Link to="/catalogo" className="inline-flex h-12 items-center rounded-md bg-paper px-6 font-semibold text-wine hover:bg-tag hover:text-ink">Ver catálogo e preços</Link>
               {settings.whatsapp && (
-                <a href={waLink(settings.whatsapp, 'Olá! Vim pelo site do açougue.')} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-md border border-ink/20 bg-paper px-5 font-semibold text-ink hover:border-ink">
-                  <LuMessageCircle className="size-5 text-[#1d8a4b]" /> Falar no WhatsApp
+                <a href={waLink(settings.whatsapp, 'Olá! Vim pelo site do açougue.')} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-md border border-white/30 px-5 font-semibold text-white hover:border-white hover:bg-white/5">
+                  <LuMessageCircle className="size-5 text-[#7ed39a]" /> Falar no WhatsApp
                 </a>
               )}
             </div>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-smoke">
-              {settings.pickup_enabled && <li className="flex items-center gap-2"><LuStore className="size-4 text-ink" /> Retirada no balcão sem taxa</li>}
-              {settings.delivery_enabled && <li className="flex items-center gap-2"><LuTruck className="size-4 text-ink" /> Entrega {settings.delivery_fee > 0 ? `por ${money(settings.delivery_fee)}` : 'com taxa a combinar'}</li>}
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/75">
+              {settings.pickup_enabled && <li className="flex items-center gap-2"><LuStore className="size-4 text-tag" /> Retirada no balcão sem taxa</li>}
+              {settings.delivery_enabled && <li className="flex items-center gap-2"><LuTruck className="size-4 text-tag" /> Entrega {settings.delivery_fee > 0 ? `por ${money(settings.delivery_fee)}` : 'com taxa a combinar'}</li>}
               {settings.min_order > 0 && <li>Pedido mínimo de {money(settings.min_order)}</li>}
             </ul>
           </div>
@@ -60,14 +60,14 @@ export function Home() {
         </div>
       </section>
 
-      {!settings.accepting_orders && <div className="bg-tag px-4 py-3 text-center text-sm font-semibold">Pedidos pelo site pausados no momento. Os preços continuam disponíveis.</div>}
+      {!settings.accepting_orders && <div className="bg-tag px-4 py-3 text-center text-sm font-semibold text-ink">Pedidos pelo site pausados no momento. Os preços continuam disponíveis.</div>}
 
       {/* Categorias */}
       <section className="container-page pt-12">
         <SectionHead title="Categorias" to="/catalogo" link="Ver tudo" />
         <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-4 md:px-0">
           {categories.map((c) => (
-            <Link key={c.id} to={`/catalogo?cat=${c.slug}`} className="flex min-w-[140px] flex-col justify-between gap-5 rounded-[10px] border border-line bg-paper p-4 transition-colors hover:border-ink md:min-w-0">
+            <Link key={c.id} to={`/catalogo?cat=${c.slug}`} className="flex min-w-[140px] flex-col justify-between gap-5 rounded-[10px] bg-paper p-4 text-ink transition-colors hover:bg-tag md:min-w-0">
               <span className="font-display text-[22px] font-semibold leading-none">{c.name}</span>
               <span className="text-[13px] text-ash">{countByCat.get(c.id) ?? 0} {countByCat.get(c.id) === 1 ? 'produto' : 'produtos'}</span>
             </Link>
@@ -98,11 +98,11 @@ export function Home() {
             ['Envie pelo site', 'Informe seu nome, telefone e se vai retirar ou receber em casa.'],
             ['Confirme no WhatsApp', 'O resumo vai pronto para o açougue. O valor final dos itens por quilo sai na pesagem.'],
           ].map(([t, d], i) => (
-            <li key={t} className="flex gap-4 rounded-[10px] border border-line p-5">
-              <span className="font-display text-[40px] font-bold leading-[0.8] text-blood">{i + 1}</span>
+            <li key={t} className="flex gap-4 rounded-[10px] border border-white/12 bg-wine-dark p-5">
+              <span className="font-display text-[40px] font-bold leading-[0.8] text-tag">{i + 1}</span>
               <span>
                 <span className="block font-semibold">{t}</span>
-                <span className="mt-1 block text-[14px] leading-relaxed text-smoke">{d}</span>
+                <span className="mt-1 block text-[14px] leading-relaxed text-white/70">{d}</span>
               </span>
             </li>
           ))}
@@ -111,7 +111,7 @@ export function Home() {
 
       {(settings.address || settings.hours.length > 0) && (
         <section className="container-page pt-16">
-          <div className="grid gap-8 rounded-xl bg-cream p-6 md:grid-cols-2 md:p-10">
+          <div className="grid gap-8 rounded-xl bg-paper p-6 text-ink md:grid-cols-2 md:p-10">
             {settings.address && (
               <div>
                 <h2 className="font-display text-[28px] font-bold leading-none">Onde estamos</h2>
@@ -138,7 +138,7 @@ export function Home() {
 function PriceBoard({ title, items, moreTo }: { title: string; items: Product[]; moreTo: string }) {
   const num = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
   return (
-    <div className="rounded-xl border-2 border-ink bg-paper p-5 shadow-[6px_6px_0_0_var(--color-ink)] sm:p-7">
+    <div className="rounded-xl border-2 border-ink bg-paper p-5 text-ink shadow-[7px_7px_0_0_rgba(0,0,0,0.4)] sm:p-7">
       <div className="mb-4 flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
         <h2 className="font-display text-[26px] font-extrabold uppercase leading-none tracking-tight sm:text-[30px]">{title}</h2>
         <span className="hidden text-[13px] text-ash sm:inline">{new Date().toLocaleDateString('pt-BR', { weekday: 'long' })}</span>
@@ -169,7 +169,7 @@ function SectionHead({ title, to, link }: { title: string; to: string; link: str
   return (
     <div className="mb-5 flex items-end justify-between gap-4">
       <h2 className="font-display text-[32px] font-bold leading-none">{title}</h2>
-      <Link to={to} className="shrink-0 text-sm font-semibold text-smoke underline-offset-4 hover:text-ink hover:underline">{link}</Link>
+      <Link to={to} className="shrink-0 text-sm font-semibold text-white/75 underline-offset-4 hover:text-white hover:underline">{link}</Link>
     </div>
   );
 }

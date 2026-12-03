@@ -80,8 +80,8 @@ export function Catalog({ route }: { route: Route }) {
 
   return (
     <div className="container-page pt-5 md:pt-8">
-      <nav className="mb-3 hidden text-[13px] text-ash md:block" aria-label="Você está em">
-        <Link to="/" className="hover:text-ink">Início</Link> <span aria-hidden>/</span> <span className="text-ink">{title}</span>
+      <nav className="mb-3 hidden text-[13px] text-white/60 md:block" aria-label="Você está em">
+        <Link to="/" className="hover:text-white">Início</Link> <span aria-hidden>/</span> <span className="text-white">{title}</span>
       </nav>
 
       <div className="grid gap-8 md:grid-cols-[220px_1fr]">
@@ -99,7 +99,7 @@ export function Catalog({ route }: { route: Route }) {
               </ul>
             </div>
             <label className="flex cursor-pointer items-center gap-2.5 text-[15px]">
-              <input type="checkbox" checked={onlyAvailable} onChange={(e) => setParam({ disponiveis: e.target.checked ? '1' : null })} className="size-4 accent-[var(--color-blood)]" />
+              <input type="checkbox" checked={onlyAvailable} onChange={(e) => setParam({ disponiveis: e.target.checked ? '1' : null })} className="size-4 accent-[var(--color-tag)]" />
               Só disponíveis hoje
             </label>
           </div>
@@ -109,7 +109,7 @@ export function Catalog({ route }: { route: Route }) {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="font-display text-[38px] font-bold leading-none md:text-[44px]">{title}</h1>
-              <p className="mt-1.5 text-[14px] text-ash">
+              <p className="mt-1.5 text-[14px] text-white/65">
                 {loading ? 'Carregando…' : `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}`}
                 {urlQ.trim() && ` para “${urlQ.trim()}”`}
               </p>
@@ -118,17 +118,17 @@ export function Catalog({ route }: { route: Route }) {
           </div>
 
           {/* Busca e filtros (celular) */}
-          <div className="sticky top-16 z-20 -mx-4 mt-4 border-b border-line bg-paper px-4 pb-3 pt-2 md:hidden">
+          <div className="sticky top-16 z-20 -mx-4 mt-4 border-b border-white/10 bg-wine px-4 pb-3 pt-2 md:hidden">
             <div className="relative">
               <LuSearch className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-ash" />
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar corte, linguiça, kit…" aria-label="Buscar produtos" className="h-11 w-full rounded-md border border-ink/15 bg-cream pl-10 pr-10 text-[16px] focus:border-ink focus:bg-paper focus:outline-none" />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar corte, linguiça, kit…" aria-label="Buscar produtos" className="h-11 w-full rounded-md border border-transparent bg-paper pl-10 pr-10 text-[16px] text-ink focus:border-tag focus:outline-none" />
               {q && (
                 <button onClick={() => setQ('')} className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-2 text-ash" aria-label="Limpar busca"><LuX className="size-4" /></button>
               )}
             </div>
             <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label="Categorias">
               {chips.map((c) => (
-                <button key={c.slug} role="tab" aria-selected={cat === c.slug} onClick={() => setParam({ cat: c.slug })} className={cx('h-9 shrink-0 rounded-md border px-3.5 text-sm font-semibold', cat === c.slug ? 'border-ink bg-ink text-white' : c.slug === 'ofertas' ? 'border-blood/30 text-blood' : 'border-ink/15 text-ink')}>
+                <button key={c.slug} role="tab" aria-selected={cat === c.slug} onClick={() => setParam({ cat: c.slug })} className={cx('h-9 shrink-0 rounded-md border px-3.5 text-sm font-semibold', cat === c.slug ? 'border-white bg-paper text-ink' : c.slug === 'ofertas' ? 'border-tag/50 text-tag' : 'border-white/25 text-white')}>
                   {c.name}
                 </button>
               ))}
@@ -148,7 +148,7 @@ export function Catalog({ route }: { route: Route }) {
             ) : list.length === 0 ? (
               <EmptyState icon={<LuSearch />} title="Nada encontrado">
                 <p>Confira a grafia ou veja outra categoria.</p>
-                <button onClick={() => { setQ(''); setParam({ q: null, cat: 'todos', disponiveis: null }); }} className="mt-3 font-semibold text-blood underline underline-offset-4">Limpar filtros</button>
+                <button onClick={() => { setQ(''); setParam({ q: null, cat: 'todos', disponiveis: null }); }} className="mt-3 font-semibold text-tag underline underline-offset-4">Limpar filtros</button>
               </EmptyState>
             ) : (
               <ProductGrid products={list} />
@@ -163,9 +163,9 @@ export function Catalog({ route }: { route: Route }) {
 function SideItem({ active, onClick, count, accent, children }: { active: boolean; onClick: () => void; count: number; accent?: boolean; children: ReactNode }) {
   return (
     <li>
-      <button onClick={onClick} aria-current={active || undefined} className={cx('flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-[15px] transition-colors', active ? 'bg-ink font-semibold text-white' : 'hover:bg-ink/5', !active && accent && 'font-semibold text-blood')}>
+      <button onClick={onClick} aria-current={active || undefined} className={cx('flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-[15px] transition-colors', active ? 'bg-paper font-semibold text-ink' : 'hover:bg-white/10', !active && accent && 'font-semibold text-tag')}>
         <span>{children}</span>
-        <span className={cx('tabular text-[13px]', active ? 'text-white/70' : 'text-ash')}>{count}</span>
+        <span className={cx('tabular text-[13px]', active ? 'text-ash' : 'text-white/50')}>{count}</span>
       </button>
     </li>
   );

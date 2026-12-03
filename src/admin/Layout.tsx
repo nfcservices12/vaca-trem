@@ -16,7 +16,7 @@ const NAV = [
 export function AdminLayout({ profile, section, children }: { profile: Profile; section: string; children: ReactNode }) {
   const nav = profile.role === 'admin' ? [...NAV, { key: 'equipe', to: '/admin/equipe', label: 'Equipe', icon: LuUsers }] : NAV;
   return (
-    <div className="min-h-dvh bg-cream lg:grid lg:grid-cols-[240px_1fr]">
+    <div className="min-h-dvh bg-cream text-ink lg:grid lg:grid-cols-[240px_1fr]">
       {/* Lateral (computador) */}
       <aside className="sticky top-0 hidden h-dvh flex-col bg-ink p-4 text-bone lg:flex">
         <div className="px-2 pb-6 pt-2">

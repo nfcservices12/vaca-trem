@@ -25,7 +25,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 animate-fade bg-black/45" onClick={onClose} />
-      <div className={cx('relative flex max-h-[92dvh] w-full animate-sheet flex-col rounded-t-2xl bg-paper shadow-[var(--shadow-lift)] sm:animate-rise sm:rounded-xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
+      <div className={cx('relative flex max-h-[92dvh] w-full animate-sheet flex-col rounded-t-2xl bg-paper text-ink shadow-[var(--shadow-lift)] sm:animate-rise sm:rounded-xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <h2 className="font-display text-2xl font-semibold text-ink">{title}</h2>
           <button onClick={onClose} className="-mr-2 rounded-md p-2 text-ash hover:bg-ink/5" aria-label="Fechar">
@@ -46,7 +46,7 @@ export function Drawer({ open, onClose, title, children, footer }: { open: boole
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Carrinho">
       <div className="absolute inset-0 animate-fade bg-black/45" onClick={onClose} />
-      <aside className="absolute inset-y-0 right-0 flex w-full max-w-[440px] animate-drawer flex-col bg-paper shadow-[var(--shadow-lift)]">
+      <aside className="absolute inset-y-0 right-0 flex w-full max-w-[440px] animate-drawer flex-col bg-paper text-ink shadow-[var(--shadow-lift)]">
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
           <div className="font-display text-2xl font-semibold">{title}</div>
           <button onClick={onClose} className="-mr-2 rounded-md p-2 text-ash hover:bg-ink/5" aria-label="Fechar carrinho">

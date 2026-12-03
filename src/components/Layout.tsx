@@ -35,7 +35,7 @@ function TopBar() {
   const first = settings.hours[0];
   if (!first && !settings.whatsapp && !settings.address) return null;
   return (
-    <div className="hidden bg-ink text-[13px] text-white/75 md:block">
+    <div className="hidden bg-wine-deep text-[13px] text-white/75 md:block">
       <div className="container-page flex h-9 items-center justify-between gap-6">
         <span className="flex items-center gap-1.5">{first && (<><LuClock className="size-3.5" /> {first.label}: {first.time}</>)}</span>
         <span className="flex items-center gap-5">
@@ -71,7 +71,7 @@ function HeaderSearch({ className }: { className?: string }) {
   };
   return (
     <form onSubmit={submit} role="search" className={cx('relative', className)}>
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar corte, linguiça, kit…" aria-label="Buscar produtos" className="h-11 w-full rounded-md border border-ink/15 bg-cream pl-4 pr-12 text-[16px] placeholder:text-ash/80 focus:border-ink focus:bg-paper focus:outline-none md:text-[15px]" />
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar corte, linguiça, kit…" aria-label="Buscar produtos" className="h-11 w-full rounded-md border border-transparent bg-paper pl-4 pr-12 text-[16px] text-ink placeholder:text-ash/80 focus:border-tag focus:outline-none md:text-[15px]" />
       <button type="submit" className="absolute right-1 top-1 flex size-9 items-center justify-center rounded text-ink hover:bg-ink/5" aria-label="Buscar">
         <LuSearch className="size-[18px]" />
       </button>
@@ -85,7 +85,7 @@ function CategoryNav() {
   const current = route.path === '/catalogo' ? route.query.get('cat') ?? 'todos' : '';
   const hasDeals = products.some((p) => p.available && onSale(p));
   return (
-    <nav className="hidden border-t border-line md:block" aria-label="Categorias">
+    <nav className="hidden border-t border-white/10 md:block" aria-label="Categorias">
       <div className="container-page no-scrollbar flex h-12 items-stretch gap-6 overflow-x-auto">
         <NavItem to="/catalogo" active={current === 'todos'}>Todos os produtos</NavItem>
         {hasDeals && <NavItem to="/catalogo?cat=ofertas" active={current === 'ofertas'} accent>Ofertas</NavItem>}
@@ -99,7 +99,7 @@ function CategoryNav() {
 
 function NavItem({ to, active, accent, children }: { to: string; active: boolean; accent?: boolean; children: ReactNode }) {
   return (
-    <Link to={to} className={cx('flex shrink-0 items-center border-b-2 text-[15px] font-semibold transition-colors', active ? 'border-blood text-ink' : 'border-transparent hover:text-ink', accent ? 'text-blood' : !active && 'text-smoke')}>
+    <Link to={to} className={cx('flex shrink-0 items-center border-b-2 text-[15px] font-semibold transition-colors', active ? 'border-tag text-white' : 'border-transparent hover:text-white', accent ? 'text-tag' : !active && 'text-white/75')}>
       {children}
     </Link>
   );
@@ -113,23 +113,23 @@ function Header() {
     <>
       {settings?.announcement && <div className="bg-tag px-4 py-2 text-center text-[14px] font-semibold text-ink">{settings.announcement}</div>}
       <TopBar />
-      <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-wine-dark/95 backdrop-blur">
         <div className="container-page flex h-16 items-center gap-4 md:h-[76px] md:gap-8">
           <Link to="/" aria-label="Página inicial" className="shrink-0">
-            <BrandMark />
+            <BrandMark light />
           </Link>
           <HeaderSearch className="hidden flex-1 md:block md:max-w-xl" />
           <div className="ml-auto flex items-center gap-1">
-            <Link to="/catalogo" className="flex size-11 items-center justify-center rounded-md text-ink hover:bg-ink/5 md:hidden" aria-label="Buscar no catálogo">
+            <Link to="/catalogo" className="flex size-11 items-center justify-center rounded-md text-white hover:bg-white/10 md:hidden" aria-label="Buscar no catálogo">
               <LuSearch className="size-5" />
             </Link>
-            <button onClick={openCart} className="flex h-11 items-center gap-2.5 rounded-md px-2.5 text-ink hover:bg-ink/5" aria-label={`Abrir carrinho, ${count} itens`}>
+            <button onClick={openCart} className="flex h-11 items-center gap-2.5 rounded-md px-2.5 text-white hover:bg-white/10" aria-label={`Abrir carrinho, ${count} itens`}>
               <span className="relative">
                 <LuShoppingBag className="size-6" />
-                {count > 0 && <span className="tabular absolute -right-2 -top-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-blood px-1 text-[11px] font-bold leading-[18px] text-white">{count}</span>}
+                {count > 0 && <span className="tabular absolute -right-2 -top-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-tag px-1 text-[11px] font-bold leading-[18px] text-ink">{count}</span>}
               </span>
               <span className="hidden flex-col items-start leading-tight lg:flex">
-                <span className="text-[12px] text-ash">Carrinho</span>
+                <span className="text-[12px] text-white/60">Carrinho</span>
                 <span className="tabular text-[15px] font-semibold">{money(subtotal)}</span>
               </span>
             </button>
@@ -200,7 +200,7 @@ function Footer() {
   const { settings, categories } = useStore();
   if (!settings) return null;
   return (
-    <footer className="mt-20 bg-ink text-white">
+    <footer className="mt-20 bg-wine-deep text-white">
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-4">
           <BrandMark light />
@@ -248,8 +248,8 @@ function CartBar() {
   const { path } = useRoute();
   if (!count || ['/carrinho', '/finalizar'].includes(path) || path.startsWith('/pedido') || path.startsWith('/produto')) return null;
   return (
-    <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper px-3 pt-2 md:hidden">
-      <button onClick={openCart} className="flex h-12 w-full items-center justify-between rounded-md bg-blood px-4 text-white">
+    <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-wine-dark px-3 pt-2 md:hidden">
+      <button onClick={openCart} className="flex h-12 w-full items-center justify-between rounded-md bg-paper px-4 text-wine">
         <span className="flex items-center gap-2 text-[15px] font-semibold"><LuShoppingBag className="size-5" /> Ver carrinho</span>
         <span className="tabular text-[15px] font-bold">{count} {count === 1 ? 'item' : 'itens'}, {money(subtotal)}</span>
       </button>

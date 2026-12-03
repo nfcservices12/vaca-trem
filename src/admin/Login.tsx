@@ -39,7 +39,7 @@ export function Login() {
   };
 
   return (
-    <div className="grid min-h-dvh bg-ink lg:grid-cols-2">
+    <div className="grid min-h-dvh bg-wine-dark lg:grid-cols-2">
       <div className="relative hidden flex-col justify-between p-12 text-white lg:flex">
         <a href="#/" className="flex items-center gap-2 text-sm text-bone/70 hover:text-cream"><LuArrowLeft className="size-4" /> Ver o site</a>
         <div>
@@ -50,7 +50,7 @@ export function Login() {
         <span />
       </div>
 
-      <div className="flex items-center justify-center bg-paper px-5 py-10">
+      <div className="flex items-center justify-center bg-paper px-5 py-10 text-ink">
         <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-4" noValidate>
           <div className="mb-2 lg:hidden">
             <p className="text-sm font-semibold text-blood">Painel da equipe</p>

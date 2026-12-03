@@ -45,12 +45,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 });
 
 export function Spinner({ className }: { className?: string }) {
-  return <LuLoaderCircle className={cx('animate-spin text-ash', className ?? 'size-6')} aria-label="Carregando" />;
+  return <LuLoaderCircle className={cx('animate-spin', className ?? 'size-6')} aria-label="Carregando" />;
 }
 
 export function PageLoader({ label = 'Carregando…' }: { label?: string }) {
   return (
-    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-ash" role="status">
+    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 opacity-70" role="status">
       <Spinner />
       <span className="text-sm">{label}</span>
     </div>
@@ -63,9 +63,9 @@ export function GridSkeleton({ count = 8 }: { count?: number }) {
     <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4" aria-hidden>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex flex-col gap-2">
-          <div className="aspect-square animate-pulse rounded-[10px] bg-bone" />
-          <div className="h-4 w-3/4 animate-pulse rounded bg-bone" />
-          <div className="h-6 w-1/2 animate-pulse rounded bg-bone" />
+          <div className="aspect-square animate-pulse rounded-[10px] bg-white/10" />
+          <div className="h-4 w-3/4 animate-pulse rounded bg-white/10" />
+          <div className="h-6 w-1/2 animate-pulse rounded bg-white/10" />
         </div>
       ))}
     </div>
@@ -75,8 +75,8 @@ export function GridSkeleton({ count = 8 }: { count?: number }) {
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center gap-3 px-6 py-14 text-center" role="alert">
-      <LuCircleAlert className="size-8 text-blood" />
-      <p className="text-[15px] text-ink">{message}</p>
+      <LuCircleAlert className="size-8 text-tag" />
+      <p className="text-[15px]">{message}</p>
       {onRetry && (
         <Button variant="outline" size="sm" icon={<LuRefreshCw className="size-4" />} onClick={onRetry}>
           Tentar de novo
@@ -89,9 +89,9 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 export function EmptyState({ icon, title, children }: { icon?: ReactNode; title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-      {icon && <div className="mb-1 text-ash/60 [&>svg]:size-9">{icon}</div>}
-      <p className="font-display text-2xl font-semibold text-ink">{title}</p>
-      {children && <div className="max-w-xs text-sm text-ash">{children}</div>}
+      {icon && <div className="mb-1 opacity-50 [&>svg]:size-9">{icon}</div>}
+      <p className="font-display text-2xl font-semibold">{title}</p>
+      {children && <div className="max-w-xs text-sm opacity-75">{children}</div>}
     </div>
   );
 }
