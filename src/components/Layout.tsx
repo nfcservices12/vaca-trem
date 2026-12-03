@@ -17,7 +17,7 @@ export function BrandMark({ light }: { light?: boolean }) {
   if (settings?.logo_url) return <img src={settings.logo_url} alt={name} className="h-10 w-auto object-contain md:h-11" />;
   return (
     <span className="flex items-center gap-2.5">
-      <span className="flex size-10 items-center justify-center rounded-md bg-blood font-display text-[19px] font-extrabold leading-none text-white" aria-hidden>VT</span>
+      <span className="flex size-10 items-center justify-center rounded-md bg-white p-1" aria-hidden><img src="boi.svg" alt="" className="h-full w-full object-contain" /></span>
       <span className="flex flex-col leading-none">
         <span className={cx('font-display text-[24px] font-extrabold uppercase tracking-tight', light ? 'text-white' : 'text-ink')}>{name}</span>
         <span className={cx('text-[12px] font-medium', light ? 'text-white/60' : 'text-ash')}>Açougue</span>

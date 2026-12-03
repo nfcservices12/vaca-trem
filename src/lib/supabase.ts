@@ -213,7 +213,7 @@ export const storage = {
   async upload(bucket: string, path: string, file: Blob): Promise<string> {
     const res = await request(`/storage/v1/object/${bucket}/${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'true', 'cache-control': '31536000' },
+      headers: { 'Content-Type': file.type || 'application/octet-stream', 'cache-control': '31536000' },
       body: file,
     });
     if (!res.ok) throw await parseError(res);
