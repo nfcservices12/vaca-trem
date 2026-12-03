@@ -1,66 +1,96 @@
-import { LuCheck, LuPlus } from 'react-icons/lu';
-import { discountPct, isWeight, money, onSale, priceOf, UNIT_LABEL } from '../lib/format';
+import { discountPct, isWeight, onSale, priceOf, UNIT_LABEL } from '../lib/format';
 import { Link } from '../lib/router';
 import { useCart } from '../state/cart';
+import { useStore } from '../state/store';
+import { useUi } from '../state/ui';
 import type { Product } from '../types';
 import { useToast } from './overlay';
 import { ProductImage } from './ProductImage';
-import { Badge, cx } from './ui';
+import { Stepper } from './QuantityPicker';
+import { cx } from './ui';
 
-export function PriceTag({ product, large }: { product: Product; large?: boolean }) {
+const num = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Preço no estilo das plaquinhas do balcão. */
+export function PriceTag({ product, size = 'md' }: { product: Pick<Product, 'price' | 'promo_price' | 'unit'>; size?: 'sm' | 'md' | 'lg' }) {
   const sale = onSale(product);
+  const big = size === 'lg' ? 'text-[44px]' : size === 'md' ? 'text-[28px]' : 'text-[22px]';
+  const small = size === 'lg' ? 'text-lg' : 'text-[15px]';
   return (
-    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-      <span className={cx('tabular font-bold text-ink', large ? 'text-3xl' : 'text-[17px]', sale && 'text-blood')}>
-        {money(priceOf(product))}
-        {large && <span className="ml-1 text-base font-semibold text-ash">/{UNIT_LABEL[product.unit]}</span>}
+    <div className="flex flex-col leading-none">
+      {sale && <span className={cx('tabular mb-1 text-ash line-through', size === 'lg' ? 'text-base' : 'text-[13px]')}>R$ {num(product.price)}</span>}
+      <span className={cx('flex items-baseline gap-0.5 font-display font-bold', sale ? 'text-blood' : 'text-ink')}>
+        <span className={cx(small, 'font-semibold')}>R$</span>
+        <span className={cx('tabular tracking-tight', big)}>{num(priceOf(product))}</span>
+        <span className={cx(small, 'font-semibold text-ash')}>/{UNIT_LABEL[product.unit]}</span>
       </span>
-      {sale && <span className={cx('tabular text-ash line-through', large ? 'text-base' : 'text-[13px]')}>{money(product.price)}</span>}
-      {!large && <span className="w-full text-[12px] font-semibold text-ash">por {UNIT_LABEL[product.unit]}</span>}
     </div>
   );
 }
 
-export function ProductCard({ product, categorySlug }: { product: Product; categorySlug?: string }) {
+export function ProductCard({ product }: { product: Product }) {
   const cart = useCart();
   const toast = useToast();
-  const inCart = cart.qtyOf(product.id) > 0;
+  const { openCart } = useUi();
+  const { categories } = useStore();
+  const slug = categories.find((c) => c.id === product.category_id)?.slug;
+  const qty = cart.qtyOf(product.id);
   const weight = isWeight(product.unit);
+  const sale = onSale(product);
 
-  const quickAdd = () => {
+  const add = () => {
     cart.add(product, weight ? 0.5 : 1);
-    toast(`${product.name} no carrinho`);
+    toast(`${product.name} no carrinho${weight ? ' (500 g)' : ''}`, 'ok', { label: 'Ver carrinho', onClick: openCart });
   };
 
   return (
-    <article className={cx('group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-paper shadow-[var(--shadow-card)] ring-1 ring-ink/5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]', !product.available && 'opacity-70')}>
-      <Link to={`/produto/${product.id}`} className="relative block aspect-[4/3] overflow-hidden bg-bone" aria-label={product.name}>
-        <ProductImage product={product} categorySlug={categorySlug} className="transition duration-500 group-hover:scale-[1.03]" />
-        <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
-          {onSale(product) && <Badge tone="sale">-{discountPct(product)}%</Badge>}
-          {!product.available && <Badge tone="off">Indisponível</Badge>}
-          {product.is_demo && <Badge tone="demo">Exemplo</Badge>}
-        </div>
+    <article className="group flex flex-col">
+      <Link to={`/produto/${product.id}`} className="relative block aspect-square overflow-hidden rounded-[10px] bg-[#eef0ef]" aria-label={product.name}>
+        <ProductImage product={product} categorySlug={slug} className="transition-transform duration-500 group-hover:scale-[1.03]" />
+        {sale && <span className="absolute left-2 top-2 rounded bg-tag px-1.5 py-0.5 font-display text-[15px] font-bold leading-tight text-blood">-{discountPct(product)}%</span>}
+        {!product.available && (
+          <span className="absolute inset-0 flex items-end bg-white/55 p-2">
+            <span className="rounded bg-ink px-2 py-1 text-[12px] font-semibold text-white">Indisponível hoje</span>
+          </span>
+        )}
       </Link>
-      <div className="flex flex-1 flex-col gap-2 p-3.5">
-        <Link to={`/produto/${product.id}`} className="line-clamp-2 text-[15px] font-bold leading-snug text-ink hover:text-blood">
-          {product.name}
-        </Link>
-        <div className="mt-auto flex items-end justify-between gap-2">
-          <PriceTag product={product} />
-          {product.available && (
-            <button
-              type="button"
-              onClick={quickAdd}
-              aria-label={`Adicionar ${product.name}`}
-              className={cx('flex size-10 shrink-0 items-center justify-center rounded-full transition active:scale-90', inCart ? 'bg-herb text-white' : 'bg-ink text-cream hover:bg-blood')}
-            >
-              {inCart ? <LuCheck className="size-5" /> : <LuPlus className="size-5" />}
-            </button>
-          )}
+      <div className="flex flex-1 flex-col gap-2 pt-3">
+        <div>
+          <Link to={`/produto/${product.id}`} className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink hover:text-blood">
+            {product.name}
+          </Link>
+          <p className="mt-0.5 text-[13px] text-ash">
+            {weight ? 'Preço por quilo' : `Vendido por ${UNIT_LABEL[product.unit]}`}
+            {product.is_demo && <span className="text-brass"> (exemplo)</span>}
+          </p>
         </div>
-        {weight && product.available && <p className="text-[12px] leading-tight text-ash">Adiciona 500 g · ajuste no produto</p>}
+        <div className="mt-auto">
+          <PriceTag product={product} />
+        </div>
+        {product.available ? (
+          qty > 0 ? (
+            <Stepper size="sm" value={qty} unit={product.unit} onChange={(v) => cart.setQty(product.id, v)} onRemove={() => cart.remove(product.id)} className="w-full" />
+          ) : (
+            <button type="button" onClick={add} className="h-9 w-full rounded-md border border-ink/20 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white">
+              Adicionar
+            </button>
+          )
+        ) : (
+          <button type="button" disabled className="h-9 w-full rounded-md border border-line text-sm font-semibold text-ash">
+            Indisponível
+          </button>
+        )}
       </div>
     </article>
+  );
+}
+
+export function ProductGrid({ products }: { products: Product[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+      {products.map((p) => (
+        <ProductCard key={p.id} product={p} />
+      ))}
+    </div>
   );
 }

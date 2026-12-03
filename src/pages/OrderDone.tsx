@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { LuCircleCheck, LuMessageCircle } from 'react-icons/lu';
+import { LuCheck, LuCircleCheck, LuMessageCircle } from 'react-icons/lu';
 import { EmptyState } from '../components/ui';
 import { money, qtyLabel } from '../lib/format';
 import { Link } from '../lib/router';
@@ -20,57 +20,53 @@ export function OrderDone({ code }: { code: string }) {
   if (!receipt)
     return (
       <EmptyState icon={<LuCircleCheck />} title={`Pedido ${code}`}>
-        <p>Seu pedido foi registrado. Guarde este código para falar com o açougue.</p>
-        <Link to="/" className="mt-3 inline-block font-semibold text-blood">Voltar ao início</Link>
+        <p>Seu pedido foi registrado. Use este código se precisar falar com o açougue.</p>
+        <Link to="/" className="mt-3 inline-block font-semibold text-blood underline underline-offset-4">Voltar ao início</Link>
       </EmptyState>
     );
 
-  const text = orderMessage(receipt, receipt.store_name);
   const hasWa = !!receipt.whatsapp;
 
   return (
-    <div className="mx-auto max-w-xl px-4 pt-8">
-      <div className="flex animate-rise flex-col items-center text-center">
-        <span className="flex size-16 items-center justify-center rounded-full bg-herb text-white">
-          <LuCircleCheck className="size-8" />
-        </span>
-        <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.25em] text-blood">Pedido {receipt.code}</p>
-        <h1 className="mt-1 font-display text-4xl">Pedido recebido!</h1>
-        <p className="mt-2 max-w-sm text-[15px] text-ash">
-          {hasWa ? 'Agora envie o resumo pelo WhatsApp para o açougue confirmar.' : 'O açougue já recebeu seu pedido e vai entrar em contato.'}
-        </p>
+    <div className="container-page max-w-2xl pt-8 md:pt-14">
+      <div className="flex items-start gap-4">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-herb text-white"><LuCheck className="size-7" /></span>
+        <div>
+          <h1 className="font-display text-[40px] font-bold leading-none">Pedido {receipt.code} registrado</h1>
+          <p className="mt-2 text-[16px] text-smoke">{hasWa ? 'Falta um passo: envie o resumo pelo WhatsApp para o açougue confirmar.' : 'O açougue já recebeu e vai falar com você pelo telefone informado.'}</p>
+        </div>
       </div>
 
       {hasWa && (
-        <a href={waLink(receipt.whatsapp, text)} target="_blank" rel="noopener noreferrer" className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#1f8f4e] text-[16px] font-bold text-white shadow-[var(--shadow-lift)] transition hover:bg-[#187a41]">
-          <LuMessageCircle className="size-5" /> Enviar pedido no WhatsApp
+        <a href={waLink(receipt.whatsapp, orderMessage(receipt, receipt.store_name))} target="_blank" rel="noopener noreferrer" className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-md bg-[#1d8a4b] text-[17px] font-bold text-white hover:bg-[#177540]">
+          <LuMessageCircle className="size-5" /> Enviar pedido pelo WhatsApp
         </a>
       )}
 
-      <div className="mt-6 rounded-3xl bg-paper p-5 ring-1 ring-ink/5">
-        <h2 className="font-display text-xl">Resumo</h2>
-        <ul className="mt-3 flex flex-col gap-2 text-[14px]">
+      <div className="mt-8 rounded-xl border border-line p-5 md:p-6">
+        <h2 className="font-display text-2xl font-bold">Resumo</h2>
+        <ul className="mt-3 divide-y divide-line text-[15px]">
           {receipt.items.map((it, i) => (
-            <li key={i} className="flex justify-between gap-3">
+            <li key={i} className="flex justify-between gap-3 py-2.5">
               <span>
                 <span className="font-semibold">{qtyLabel(Number(it.quantity), it.unit)}</span> {it.name}
-                {it.notes && <span className="block text-[12px] text-ash">Obs.: {it.notes}</span>}
+                {it.notes && <span className="block text-[13px] text-ash">{it.notes}</span>}
               </span>
               <span className="tabular shrink-0">{money(it.line_total)}</span>
             </li>
           ))}
         </ul>
-        <dl className="mt-3 flex flex-col gap-1.5 border-t border-ink/10 pt-3 text-[15px]">
+        <dl className="mt-2 flex flex-col gap-1.5 border-t border-line pt-3 text-[15px]">
           <div className="flex justify-between"><dt className="text-ash">Subtotal</dt><dd className="tabular">{money(receipt.subtotal)}</dd></div>
-          {receipt.fulfillment === 'entrega' && <div className="flex justify-between"><dt className="text-ash">Entrega</dt><dd className="tabular">{receipt.delivery_fee > 0 ? money(receipt.delivery_fee) : 'a combinar'}</dd></div>}
-          <div className="flex justify-between text-lg font-bold"><dt>Total estimado</dt><dd className="tabular">{money(receipt.total)}</dd></div>
+          {receipt.fulfillment === 'entrega' && <div className="flex justify-between"><dt className="text-ash">Entrega</dt><dd className="tabular">{receipt.delivery_fee > 0 ? money(receipt.delivery_fee) : 'A combinar'}</dd></div>}
+          <div className="flex items-baseline justify-between"><dt className="font-semibold">Total estimado</dt><dd className="tabular font-display text-[28px] font-bold">{money(receipt.total)}</dd></div>
         </dl>
-        <div className="mt-4 grid gap-1 rounded-2xl bg-cream p-3 text-[14px]">
-          <p><span className="text-ash">Recebimento:</span> {receipt.fulfillment === 'entrega' ? `Entrega · ${receipt.address}` : 'Retirada no açougue'}</p>
-          <p><span className="text-ash">Pagamento:</span> {receipt.payment_method}</p>
-          {receipt.notes && <p><span className="text-ash">Observações:</span> {receipt.notes}</p>}
-        </div>
-        {receipt.has_weight_items && <p className="mt-3 text-[12px] text-ash">Itens por quilo: o valor final é confirmado na pesagem.</p>}
+        <dl className="mt-4 grid gap-2 rounded-md bg-cream p-4 text-[14px] sm:grid-cols-2">
+          <div><dt className="text-ash">Recebimento</dt><dd className="font-semibold">{receipt.fulfillment === 'entrega' ? `Entrega em ${receipt.address}` : 'Retirada no açougue'}</dd></div>
+          <div><dt className="text-ash">Pagamento</dt><dd className="font-semibold">{receipt.payment_method}</dd></div>
+          {receipt.notes && <div className="sm:col-span-2"><dt className="text-ash">Observações</dt><dd>{receipt.notes}</dd></div>}
+        </dl>
+        {receipt.has_weight_items && <p className="mt-3 text-[13px] text-ash">Itens por quilo: o valor final sai na pesagem.</p>}
       </div>
 
       <Link to="/" className="mt-6 block text-center text-sm font-semibold text-ash hover:text-ink">Voltar ao início</Link>

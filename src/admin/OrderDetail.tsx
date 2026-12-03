@@ -54,8 +54,8 @@ export function OrderDetail({ code }: { code: string }) {
       </Link>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-blood">Pedido #{order.code}</p>
-          <h1 className="font-display text-3xl">{order.customer_name}</h1>
+          <p className="text-sm font-semibold text-blood">Pedido #{order.code}</p>
+          <h1 className="font-display text-3xl font-bold">{order.customer_name}</h1>
           <p className="text-[14px] text-ash">{dateTime(order.created_at)}</p>
         </div>
         <StatusBadge status={order.status} />
@@ -64,14 +64,14 @@ export function OrderDetail({ code }: { code: string }) {
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-4">
           <Card className="p-5">
-            <h2 className="font-display text-xl">Itens</h2>
+            <h2 className="font-display text-xl font-bold">Itens</h2>
             <ul className="mt-3 divide-y divide-ink/10">
               {order.order_items?.map((it) => (
                 <li key={it.id} className="flex justify-between gap-3 py-2.5">
                   <span className="min-w-0">
                     <span className="font-bold">{qtyLabel(Number(it.quantity), it.unit)}</span> {it.product_name}
                     <span className="block text-[13px] text-ash">{money(it.unit_price)}/{it.unit === 'peca' ? 'peça' : it.unit}</span>
-                    {it.notes && <span className="mt-1 block rounded-lg bg-brass/10 px-2 py-1 text-[13px] text-[#6b4f22]">Obs.: {it.notes}</span>}
+                    {it.notes && <span className="mt-1 block rounded-lg bg-[#f6efdc] px-2 py-1 text-[13px] text-brass">Obs.: {it.notes}</span>}
                   </span>
                   <span className="tabular shrink-0 font-semibold">{money(it.line_total)}</span>
                 </li>
@@ -86,7 +86,7 @@ export function OrderDetail({ code }: { code: string }) {
           </Card>
 
           <Card className="p-5">
-            <h2 className="font-display text-xl">Cliente</h2>
+            <h2 className="font-display text-xl font-bold">Cliente</h2>
             <div className="mt-3 flex flex-col gap-2 text-[15px]">
               <p className="flex items-center gap-2"><LuPhone className="size-4 text-ash" /> {phoneMask(order.customer_phone)}</p>
               <p className="flex items-start gap-2">
@@ -97,10 +97,10 @@ export function OrderDetail({ code }: { code: string }) {
               {order.notes && <p className="rounded-xl bg-cream p-3 text-[14px]"><span className="text-ash">Observações:</span> {order.notes}</p>}
             </div>
             <div className="mt-4 flex flex-wrap gap-2 print:hidden">
-              <a href={waLink(order.customer_phone, msg)} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#1f8f4e] px-4 text-sm font-semibold text-white hover:bg-[#187a41]">
+              <a href={waLink(order.customer_phone, msg)} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-md bg-[#1f8f4e] px-4 text-sm font-semibold text-white hover:bg-[#187a41]">
                 <LuMessageCircle className="size-4" /> Avisar no WhatsApp
               </a>
-              <a href={`tel:${order.customer_phone}`} className="inline-flex h-10 items-center gap-2 rounded-full bg-paper px-4 text-sm font-semibold ring-1 ring-inset ring-ink/15">
+              <a href={`tel:${order.customer_phone}`} className="inline-flex h-10 items-center gap-2 rounded-md bg-paper px-4 text-sm font-semibold border border-ink/15">
                 <LuPhone className="size-4" /> Ligar
               </a>
               <Button variant="outline" size="sm" className="h-10" icon={<LuPrinter className="size-4" />} onClick={() => window.print()}>Imprimir</Button>
@@ -109,7 +109,7 @@ export function OrderDetail({ code }: { code: string }) {
         </div>
 
         <Card className="h-fit p-5 print:hidden">
-          <h2 className="font-display text-xl">Atualizar status</h2>
+          <h2 className="font-display text-xl font-bold">Atualizar status</h2>
           <div className="mt-3 flex flex-col gap-2">
             {statuses.map((s) => (
               <button

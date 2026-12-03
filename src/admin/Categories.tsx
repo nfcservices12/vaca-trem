@@ -95,7 +95,7 @@ export function Categories() {
       ) : (
         <ul className="flex flex-col gap-2">
           {cats.map((c, i) => (
-            <li key={c.id} className={cx('flex items-center gap-2 rounded-2xl bg-paper p-3 shadow-[var(--shadow-card)] ring-1 ring-ink/5', !c.active && 'opacity-70')}>
+            <li key={c.id} className={cx('flex items-center gap-2 rounded-[10px] bg-paper p-3 border border-line', !c.active && 'opacity-70')}>
               <div className="flex flex-col">
                 <button onClick={() => move(i, -1)} disabled={i === 0 || moving} className="rounded-lg p-1.5 text-ash hover:bg-ink/5 disabled:opacity-25" aria-label="Subir"><LuArrowUp className="size-4" /></button>
                 <button onClick={() => move(i, 1)} disabled={i === cats.length - 1 || moving} className="rounded-lg p-1.5 text-ash hover:bg-ink/5 disabled:opacity-25" aria-label="Descer"><LuArrowDown className="size-4" /></button>
@@ -104,8 +104,8 @@ export function Categories() {
                 <p className="flex flex-wrap items-center gap-2 font-bold">{c.name} {!c.active && <Badge tone="off">Oculta</Badge>}</p>
                 <p className="truncate text-[13px] text-ash">{countOf(c.id)} produtos{c.description ? ` · ${c.description}` : ''}</p>
               </div>
-              <button onClick={() => setEditing(c)} className="flex size-9 items-center justify-center rounded-full ring-1 ring-inset ring-ink/15" aria-label={`Editar ${c.name}`}><LuPencil className="size-4" /></button>
-              <button onClick={() => setToDelete(c)} className="flex size-9 items-center justify-center rounded-full text-blood ring-1 ring-inset ring-blood/25" aria-label={`Excluir ${c.name}`}><LuTrash2 className="size-4" /></button>
+              <button onClick={() => setEditing(c)} className="flex size-9 items-center justify-center rounded-md border border-ink/15" aria-label={`Editar ${c.name}`}><LuPencil className="size-4" /></button>
+              <button onClick={() => setToDelete(c)} className="flex size-9 items-center justify-center rounded-md text-blood border border-blood/25" aria-label={`Excluir ${c.name}`}><LuTrash2 className="size-4" /></button>
             </li>
           ))}
         </ul>

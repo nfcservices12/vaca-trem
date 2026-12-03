@@ -6,7 +6,7 @@ import { Link } from '../lib/router';
 import { dashboardStats } from '../services/admin';
 import { ORDERS_REFRESH_MS } from '../config';
 import { PageHeader } from './Layout';
-import { OrderRow } from './Orders';
+import { OrderRow, OrdersTable } from './Orders';
 import { useAsync } from './useAsync';
 
 export function Dashboard() {
@@ -19,14 +19,14 @@ export function Dashboard() {
       <PageHeader title="Início" subtitle={new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })} />
 
       {data.newCount > 0 && (
-        <Link to="/admin/pedidos?status=novo" className="mb-4 flex items-center justify-between rounded-2xl bg-blood px-4 py-3.5 font-semibold text-white">
+        <Link to="/admin/pedidos?status=novo" className="mb-4 flex items-center justify-between rounded-[10px] bg-blood px-4 py-3.5 font-semibold text-white">
           <span className="flex items-center gap-2"><LuReceipt className="size-5" /> {data.newCount} {data.newCount === 1 ? 'pedido novo' : 'pedidos novos'} esperando</span>
           <LuArrowRight className="size-5" />
         </Link>
       )}
 
       {data.demoCount > 0 && (
-        <div className="mb-4 flex gap-3 rounded-2xl bg-brass/10 p-4 text-[14px] text-[#6b4f22] ring-1 ring-inset ring-brass/30">
+        <div className="mb-4 flex gap-3 rounded-[10px] bg-[#f6efdc] p-4 text-[14px] text-brass border border-brass/30">
           <LuInfo className="mt-0.5 size-5 shrink-0" />
           <p>
             Há <b>{data.demoCount} produtos de exemplo</b> no site, com preços fictícios. Edite com os dados reais ou apague em{' '}
@@ -44,7 +44,7 @@ export function Dashboard() {
 
       <Card className="mt-4 p-5">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-xl">Vendas registradas</h2>
+          <h2 className="font-display text-xl font-bold">Vendas registradas</h2>
           <span className="text-[12px] text-ash">pedidos concluídos</span>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-3">
@@ -58,7 +58,7 @@ export function Dashboard() {
       </Card>
 
       <div className="mt-6 flex items-end justify-between">
-        <h2 className="font-display text-2xl">Últimos pedidos</h2>
+        <h2 className="font-display text-2xl font-bold">Últimos pedidos</h2>
         <Link to="/admin/pedidos?status=todos" className="flex items-center gap-1 text-sm font-semibold text-ash hover:text-ink">Ver todos <LuArrowRight className="size-4" /></Link>
       </div>
       {data.latest.length === 0 ? (
@@ -67,9 +67,10 @@ export function Dashboard() {
           <p>Nenhum pedido ainda. Eles aparecem aqui assim que um cliente finalizar no site.</p>
         </Card>
       ) : (
-        <ul className="mt-3 flex flex-col gap-2">
-          {data.latest.map((o) => <OrderRow key={o.id} order={o} />)}
-        </ul>
+        <div className="mt-3">
+          <OrdersTable orders={data.latest} />
+          <ul className="flex flex-col gap-2 lg:hidden">{data.latest.map((o) => <OrderRow key={o.id} order={o} />)}</ul>
+        </div>
       )}
     </div>
   );
@@ -77,9 +78,9 @@ export function Dashboard() {
 
 function Stat({ label, value, sub, tone, to }: { label: string; value: ReactNode; sub?: string; tone?: 'alert' | 'warn'; to: string }) {
   return (
-    <Link to={to} className={cx('flex flex-col gap-1 rounded-2xl p-4 ring-1 transition hover:-translate-y-0.5', tone === 'alert' ? 'bg-ink text-cream ring-ink' : 'bg-paper ring-ink/5 shadow-[var(--shadow-card)]')}>
+    <Link to={to} className={cx('flex flex-col gap-1 rounded-[10px] border p-4 transition-colors', tone === 'alert' ? 'border-ink bg-ink text-white' : 'border-line bg-paper hover:border-ink/40')}>
       <span className={cx('text-[12px] font-semibold', tone === 'alert' ? 'text-bone/70' : 'text-ash')}>{label}</span>
-      <span className={cx('tabular font-display text-4xl leading-none', tone === 'warn' && 'text-blood')}>{value}</span>
+      <span className={cx('tabular font-display text-[44px] font-bold leading-none', tone === 'warn' && 'text-blood')}>{value}</span>
       {sub && <span className={cx('text-[12px]', tone === 'alert' ? 'text-bone/60' : 'text-ash')}>{sub}</span>}
     </Link>
   );

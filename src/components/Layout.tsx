@@ -1,136 +1,176 @@
-import type { ReactNode } from 'react';
-import { LuArrowRight, LuClock, LuFacebook, LuInstagram, LuMapPin, LuMessageCircle, LuPhone, LuShoppingBag } from 'react-icons/lu';
-import { money, phoneMask } from '../lib/format';
-import { Link, useRoute } from '../lib/router';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { LuClock, LuFacebook, LuInstagram, LuMapPin, LuMessageCircle, LuPhone, LuSearch, LuShoppingBag } from 'react-icons/lu';
+import { money, onSale, phoneMask } from '../lib/format';
+import { Link, navigate, useRoute } from '../lib/router';
 import { waLink } from '../lib/whatsapp';
 import { useCart } from '../state/cart';
 import { useStore } from '../state/store';
-import { cx } from './ui';
+import { useUi } from '../state/ui';
+import { CartRow, CartSummary, useCheckoutBlocked } from './CartLines';
+import { Drawer } from './overlay';
+import { Button, cx, EmptyState } from './ui';
 
-export function BrandMark({ light, compact }: { light?: boolean; compact?: boolean }) {
+export function BrandMark({ light }: { light?: boolean }) {
   const { settings } = useStore();
   const name = settings?.name || 'Vaca Trem';
-  if (settings?.logo_url) {
-    return <img src={settings.logo_url} alt={name} className={cx('w-auto object-contain', compact ? 'h-9' : 'h-11')} />;
-  }
+  if (settings?.logo_url) return <img src={settings.logo_url} alt={name} className="h-10 w-auto object-contain md:h-11" />;
   return (
-    <span className="flex flex-col leading-none">
-      <span className={cx('font-display font-semibold tracking-tight', compact ? 'text-[22px]' : 'text-[26px]', light ? 'text-cream' : 'text-ink')}>{name}</span>
-      <span className={cx('mt-0.5 text-[9px] font-bold uppercase tracking-[0.32em]', light ? 'text-brass' : 'text-blood')}>Açougue</span>
+    <span className="flex items-center gap-2.5">
+      <span className="flex size-10 items-center justify-center rounded-md bg-blood font-display text-[19px] font-extrabold leading-none text-white" aria-hidden>VT</span>
+      <span className="flex flex-col leading-none">
+        <span className={cx('font-display text-[24px] font-extrabold uppercase tracking-tight', light ? 'text-white' : 'text-ink')}>{name}</span>
+        <span className={cx('text-[12px] font-medium', light ? 'text-white/60' : 'text-ash')}>Açougue</span>
+      </span>
     </span>
   );
 }
 
-function Header() {
-  const { count } = useCart();
-  const { path } = useRoute();
+function waDisplay(wa: string) {
+  return phoneMask(wa.replace(/^55(?=\d{10,11}$)/, ''));
+}
+
+function TopBar() {
   const { settings } = useStore();
-  const nav = [
-    { to: '/', label: 'Início', active: path === '/' },
-    { to: '/catalogo', label: 'Catálogo', active: path.startsWith('/catalogo') || path.startsWith('/produto') },
-  ];
+  if (!settings) return null;
+  const first = settings.hours[0];
+  if (!first && !settings.whatsapp && !settings.address) return null;
+  return (
+    <div className="hidden bg-ink text-[13px] text-white/75 md:block">
+      <div className="container-page flex h-9 items-center justify-between gap-6">
+        <span className="flex items-center gap-1.5">{first && (<><LuClock className="size-3.5" /> {first.label}: {first.time}</>)}</span>
+        <span className="flex items-center gap-5">
+          {settings.address && (
+            <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-white">
+              <LuMapPin className="size-3.5" /> {settings.address}
+            </a>
+          )}
+          {settings.whatsapp && (
+            <a href={waLink(settings.whatsapp, 'Olá! Vim pelo site.')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-white">
+              <LuMessageCircle className="size-3.5" /> {waDisplay(settings.whatsapp)}
+            </a>
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function HeaderSearch({ className }: { className?: string }) {
+  const route = useRoute();
+  const [q, setQ] = useState('');
+  useEffect(() => {
+    if (route.path === '/catalogo') setQ(route.query.get('q') ?? '');
+  }, [route.path, route.query]);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams(route.path === '/catalogo' ? route.query : undefined);
+    if (q.trim()) params.set('q', q.trim());
+    else params.delete('q');
+    const qs = params.toString();
+    navigate(`/catalogo${qs ? `?${qs}` : ''}`);
+  };
+  return (
+    <form onSubmit={submit} role="search" className={cx('relative', className)}>
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar corte, linguiça, kit…" aria-label="Buscar produtos" className="h-11 w-full rounded-md border border-ink/15 bg-cream pl-4 pr-12 text-[16px] placeholder:text-ash/80 focus:border-ink focus:bg-paper focus:outline-none md:text-[15px]" />
+      <button type="submit" className="absolute right-1 top-1 flex size-9 items-center justify-center rounded text-ink hover:bg-ink/5" aria-label="Buscar">
+        <LuSearch className="size-[18px]" />
+      </button>
+    </form>
+  );
+}
+
+function CategoryNav() {
+  const { categories, products } = useStore();
+  const route = useRoute();
+  const current = route.path === '/catalogo' ? route.query.get('cat') ?? 'todos' : '';
+  const hasDeals = products.some((p) => p.available && onSale(p));
+  return (
+    <nav className="hidden border-t border-line md:block" aria-label="Categorias">
+      <div className="container-page no-scrollbar flex h-12 items-stretch gap-6 overflow-x-auto">
+        <NavItem to="/catalogo" active={current === 'todos'}>Todos os produtos</NavItem>
+        {hasDeals && <NavItem to="/catalogo?cat=ofertas" active={current === 'ofertas'} accent>Ofertas</NavItem>}
+        {categories.map((c) => (
+          <NavItem key={c.id} to={`/catalogo?cat=${c.slug}`} active={current === c.slug}>{c.name}</NavItem>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+function NavItem({ to, active, accent, children }: { to: string; active: boolean; accent?: boolean; children: ReactNode }) {
+  return (
+    <Link to={to} className={cx('flex shrink-0 items-center border-b-2 text-[15px] font-semibold transition-colors', active ? 'border-blood text-ink' : 'border-transparent hover:text-ink', accent ? 'text-blood' : !active && 'text-smoke')}>
+      {children}
+    </Link>
+  );
+}
+
+function Header() {
+  const { count, subtotal } = useCart();
+  const { openCart } = useUi();
+  const { settings } = useStore();
   return (
     <>
-      {settings?.announcement && (
-        <div className="bg-blood px-4 py-2 text-center text-[13px] font-semibold text-white">{settings.announcement}</div>
-      )}
-      <header className="sticky top-0 z-40 border-b border-ink/10 bg-cream/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-          <Link to="/" aria-label="Página inicial">
-            <BrandMark compact />
+      {settings?.announcement && <div className="bg-tag px-4 py-2 text-center text-[14px] font-semibold text-ink">{settings.announcement}</div>}
+      <TopBar />
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+        <div className="container-page flex h-16 items-center gap-4 md:h-[76px] md:gap-8">
+          <Link to="/" aria-label="Página inicial" className="shrink-0">
+            <BrandMark />
           </Link>
-          <nav className="flex items-center gap-1">
-            {nav.map((n) => (
-              <Link key={n.to} to={n.to} className={cx('hidden rounded-full px-3.5 py-2 text-sm font-semibold transition sm:block', n.active ? 'bg-ink/5 text-ink' : 'text-ash hover:text-ink')}>
-                {n.label}
-              </Link>
-            ))}
-            <Link to="/carrinho" className="relative ml-1 flex h-11 items-center gap-2 rounded-full bg-ink pl-3.5 pr-4 text-sm font-semibold text-cream transition hover:bg-coal" aria-label={`Carrinho com ${count} itens`}>
-              <LuShoppingBag className="size-[18px]" />
-              <span className="hidden sm:inline">Carrinho</span>
-              <span className={cx('tabular flex min-w-5 items-center justify-center rounded-full px-1 text-[12px] font-bold', count ? 'bg-blood text-white' : 'bg-cream/15 text-cream/70')}>{count}</span>
+          <HeaderSearch className="hidden flex-1 md:block md:max-w-xl" />
+          <div className="ml-auto flex items-center gap-1">
+            <Link to="/catalogo" className="flex size-11 items-center justify-center rounded-md text-ink hover:bg-ink/5 md:hidden" aria-label="Buscar no catálogo">
+              <LuSearch className="size-5" />
             </Link>
-          </nav>
+            <button onClick={openCart} className="flex h-11 items-center gap-2.5 rounded-md px-2.5 text-ink hover:bg-ink/5" aria-label={`Abrir carrinho, ${count} itens`}>
+              <span className="relative">
+                <LuShoppingBag className="size-6" />
+                {count > 0 && <span className="tabular absolute -right-2 -top-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-blood px-1 text-[11px] font-bold leading-[18px] text-white">{count}</span>}
+              </span>
+              <span className="hidden flex-col items-start leading-tight lg:flex">
+                <span className="text-[12px] text-ash">Carrinho</span>
+                <span className="tabular text-[15px] font-semibold">{money(subtotal)}</span>
+              </span>
+            </button>
+          </div>
         </div>
+        <CategoryNav />
       </header>
     </>
   );
 }
 
-function Footer() {
-  const { settings } = useStore();
-  if (!settings) return null;
-  const hasContact = settings.whatsapp || settings.phone || settings.address || settings.hours.length > 0;
+function CartDrawer() {
+  const { cartOpen, closeCart } = useUi();
+  const cart = useCart();
+  const blocked = useCheckoutBlocked();
   return (
-    <footer className="mt-16 bg-ink text-bone/80">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-[1.2fr_1fr_1fr]">
-        <div className="flex flex-col gap-4">
-          <BrandMark light />
-          {settings.about && <p className="max-w-sm text-sm leading-relaxed text-bone/70">{settings.about}</p>}
-          <div className="flex gap-2">
-            {settings.instagram && (
-              <a href={socialUrl(settings.instagram, 'instagram')} target="_blank" rel="noopener noreferrer" className="flex size-10 items-center justify-center rounded-full bg-cream/10 text-cream hover:bg-cream/20" aria-label="Instagram">
-                <LuInstagram className="size-5" />
-              </a>
-            )}
-            {settings.facebook && (
-              <a href={socialUrl(settings.facebook, 'facebook')} target="_blank" rel="noopener noreferrer" className="flex size-10 items-center justify-center rounded-full bg-cream/10 text-cream hover:bg-cream/20" aria-label="Facebook">
-                <LuFacebook className="size-5" />
-              </a>
-            )}
+    <Drawer
+      open={cartOpen}
+      onClose={closeCart}
+      title={<>Carrinho {cart.count > 0 && <span className="font-sans text-base font-medium text-ash">({cart.count} {cart.count === 1 ? 'item' : 'itens'})</span>}</>}
+      footer={
+        cart.count > 0 ? (
+          <div className="flex flex-col gap-3">
+            <CartSummary compact />
+            <Button size="lg" disabled={blocked} onClick={() => { closeCart(); navigate('/finalizar'); }}>Finalizar pedido</Button>
+            <button onClick={closeCart} className="pb-1 text-sm font-semibold text-ash hover:text-ink">Continuar comprando</button>
           </div>
-        </div>
-        {hasContact && (
-          <div className="flex flex-col gap-3 text-sm">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.25em] text-brass">Contato</h3>
-            {settings.whatsapp && (
-              <a href={waLink(settings.whatsapp, 'Olá! Vim pelo site.')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-cream">
-                <LuMessageCircle className="size-4 shrink-0" /> WhatsApp {phoneMask(settings.whatsapp.replace(/^55(?=\d{10,11}$)/, ''))}
-              </a>
-            )}
-            {settings.phone && (
-              <a href={`tel:${settings.phone.replace(/\D/g, '')}`} className="flex items-center gap-2 hover:text-cream">
-                <LuPhone className="size-4 shrink-0" /> {settings.phone}
-              </a>
-            )}
-            {settings.address && (
-              <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2 hover:text-cream">
-                <LuMapPin className="mt-0.5 size-4 shrink-0" /> {settings.address}
-              </a>
-            )}
-          </div>
-        )}
-        {settings.hours.length > 0 && (
-          <div className="flex flex-col gap-3 text-sm">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.25em] text-brass">Horários</h3>
-            <HoursList light />
-          </div>
-        )}
-      </div>
-      <div className="border-t border-cream/10">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 text-xs text-bone/50">
-          <span>© {new Date().getFullYear()} {settings.name}</span>
-          <a href="#/admin" className="hover:text-bone">Área da equipe</a>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-export function HoursList({ light }: { light?: boolean }) {
-  const { settings } = useStore();
-  if (!settings?.hours.length) return null;
-  return (
-    <ul className="flex flex-col gap-1.5">
-      {settings.hours.map((h, i) => (
-        <li key={i} className="flex items-start gap-2">
-          <LuClock className={cx('mt-0.5 size-4 shrink-0', light ? 'text-bone/50' : 'text-ash')} />
-          <span>
-            <span className="font-semibold">{h.label}</span> <span className={light ? 'text-bone/70' : 'text-ash'}>{h.time}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
+        ) : undefined
+      }
+    >
+      {cart.count === 0 ? (
+        <EmptyState icon={<LuShoppingBag />} title="Carrinho vazio">
+          <p>Escolha os cortes no catálogo.</p>
+          <Button className="mt-4" onClick={() => { closeCart(); navigate('/catalogo'); }}>Ver catálogo</Button>
+        </EmptyState>
+      ) : (
+        <ul className="divide-y divide-line px-5">
+          {cart.entries.map((e) => <CartRow key={e.productId} entry={e} onNavigate={closeCart} />)}
+        </ul>
+      )}
+    </Drawer>
   );
 }
 
@@ -141,21 +181,78 @@ export function socialUrl(v: string, kind: 'instagram' | 'facebook') {
   return kind === 'instagram' ? `https://instagram.com/${handle}` : `https://facebook.com/${handle}`;
 }
 
+export function HoursList({ light }: { light?: boolean }) {
+  const { settings } = useStore();
+  if (!settings?.hours.length) return null;
+  return (
+    <dl className="flex flex-col gap-1.5">
+      {settings.hours.map((h, i) => (
+        <div key={i} className="flex justify-between gap-6">
+          <dt className={light ? 'text-white/70' : 'text-smoke'}>{h.label}</dt>
+          <dd className="tabular font-semibold">{h.time}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Footer() {
+  const { settings, categories } = useStore();
+  if (!settings) return null;
+  return (
+    <footer className="mt-20 bg-ink text-white">
+      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col gap-4">
+          <BrandMark light />
+          {settings.about && <p className="max-w-xs text-sm leading-relaxed text-white/65">{settings.about}</p>}
+          {(settings.instagram || settings.facebook) && (
+            <div className="flex gap-2">
+              {settings.instagram && <a href={socialUrl(settings.instagram, 'instagram')} target="_blank" rel="noopener noreferrer" className="flex size-10 items-center justify-center rounded-md bg-white/10 hover:bg-white/20" aria-label="Instagram"><LuInstagram className="size-5" /></a>}
+              {settings.facebook && <a href={socialUrl(settings.facebook, 'facebook')} target="_blank" rel="noopener noreferrer" className="flex size-10 items-center justify-center rounded-md bg-white/10 hover:bg-white/20" aria-label="Facebook"><LuFacebook className="size-5" /></a>}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col gap-2.5 text-sm">
+          <h3 className="mb-1 font-display text-lg font-semibold">Produtos</h3>
+          {categories.map((c) => <Link key={c.id} to={`/catalogo?cat=${c.slug}`} className="text-white/70 hover:text-white">{c.name}</Link>)}
+        </div>
+        {(settings.whatsapp || settings.phone || settings.address) && (
+          <div className="flex flex-col gap-3 text-sm">
+            <h3 className="mb-1 font-display text-lg font-semibold">Contato</h3>
+            {settings.whatsapp && <a href={waLink(settings.whatsapp, 'Olá! Vim pelo site.')} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-white/70 hover:text-white"><LuMessageCircle className="size-4 shrink-0" /> {waDisplay(settings.whatsapp)}</a>}
+            {settings.phone && <a href={`tel:${settings.phone.replace(/\D/g, '')}`} className="flex items-center gap-2 text-white/70 hover:text-white"><LuPhone className="size-4 shrink-0" /> {settings.phone}</a>}
+            {settings.address && <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2 text-white/70 hover:text-white"><LuMapPin className="mt-0.5 size-4 shrink-0" /> {settings.address}</a>}
+          </div>
+        )}
+        {settings.hours.length > 0 && (
+          <div className="flex flex-col gap-3 text-sm">
+            <h3 className="mb-1 font-display text-lg font-semibold">Horário</h3>
+            <HoursList light />
+          </div>
+        )}
+      </div>
+      <div className="border-t border-white/10">
+        <div className="container-page flex flex-wrap items-center justify-between gap-2 py-5 text-[13px] text-white/45">
+          <span>© {new Date().getFullYear()} {settings.name}. Preços sujeitos a alteração sem aviso.</span>
+          <a href="#/admin" className="hover:text-white">Área da equipe</a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 /** Barra fixa no celular com o total do carrinho. */
 function CartBar() {
   const { count, subtotal } = useCart();
+  const { openCart } = useUi();
   const { path } = useRoute();
-  if (!count || path === '/carrinho' || path === '/finalizar' || path.startsWith('/pedido') || path.startsWith('/produto')) return null;
+  if (!count || ['/carrinho', '/finalizar'].includes(path) || path.startsWith('/pedido') || path.startsWith('/produto')) return null;
   return (
-    <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 animate-rise px-3 pt-2 sm:hidden">
-      <Link to="/carrinho" className="flex h-14 items-center justify-between rounded-2xl bg-blood px-4 text-white shadow-[var(--shadow-lift)]">
-        <span className="flex items-center gap-2 text-sm font-semibold">
-          <LuShoppingBag className="size-5" /> {count} {count === 1 ? 'item' : 'itens'}
-        </span>
-        <span className="flex items-center gap-1.5 font-bold">
-          <span className="tabular">{money(subtotal)}</span> <LuArrowRight className="size-4" />
-        </span>
-      </Link>
+    <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper px-3 pt-2 md:hidden">
+      <button onClick={openCart} className="flex h-12 w-full items-center justify-between rounded-md bg-blood px-4 text-white">
+        <span className="flex items-center gap-2 text-[15px] font-semibold"><LuShoppingBag className="size-5" /> Ver carrinho</span>
+        <span className="tabular text-[15px] font-bold">{count} {count === 1 ? 'item' : 'itens'}, {money(subtotal)}</span>
+      </button>
     </div>
   );
 }
@@ -164,9 +261,10 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <Header />
-      <main className="flex-1 pb-20 sm:pb-0">{children}</main>
+      <main className="flex-1 pb-20 md:pb-0">{children}</main>
       <Footer />
       <CartBar />
+      <CartDrawer />
     </div>
   );
 }

@@ -26,13 +26,13 @@ export function ImageUpload({ value, onChange, folder, aspect = 'aspect-[4/3]', 
   };
 
   return (
-    <div className={cx('relative overflow-hidden rounded-2xl bg-bone ring-1 ring-inset ring-ink/10', aspect)}>
+    <div className={cx('relative overflow-hidden rounded-[10px] bg-bone border border-ink/10', aspect)}>
       {value ? (
         <>
           <img src={value} alt="" className="h-full w-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 flex gap-2 bg-gradient-to-t from-ink/70 to-transparent p-3">
-            <button type="button" onClick={() => input.current?.click()} className="h-9 rounded-full bg-cream px-3.5 text-sm font-semibold text-ink">Trocar</button>
-            <button type="button" onClick={() => onChange(null)} className="flex h-9 items-center gap-1.5 rounded-full bg-ink/70 px-3.5 text-sm font-semibold text-white"><LuTrash2 className="size-4" /> Remover</button>
+            <button type="button" onClick={() => input.current?.click()} className="h-9 rounded-md bg-cream px-3.5 text-sm font-semibold text-ink">Trocar</button>
+            <button type="button" onClick={() => onChange(null)} className="flex h-9 items-center gap-1.5 rounded-md bg-ink/70 px-3.5 text-sm font-semibold text-white"><LuTrash2 className="size-4" /> Remover</button>
           </div>
         </>
       ) : (

@@ -11,6 +11,7 @@ import { OrderDone } from './pages/OrderDone';
 import { ProductPage } from './pages/Product';
 import { CartProvider } from './state/cart';
 import { StoreProvider } from './state/store';
+import { UiProvider } from './state/ui';
 
 // O painel só é baixado quando alguém abre /admin.
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -48,7 +49,9 @@ export function App() {
     <ToastProvider>
       <StoreProvider>
         <CartProvider>
-          <PublicLayout>{page}</PublicLayout>
+          <UiProvider>
+            <PublicLayout>{page}</PublicLayout>
+          </UiProvider>
         </CartProvider>
       </StoreProvider>
     </ToastProvider>

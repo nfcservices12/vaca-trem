@@ -1,119 +1,172 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { LuSearch, LuX } from 'react-icons/lu';
-import { ProductCard } from '../components/ProductCard';
-import { cx, EmptyState, ErrorState, PageLoader } from '../components/ui';
-import { normalize, onSale } from '../lib/format';
-import { navigate, type Route } from '../lib/router';
+import { ProductGrid } from '../components/ProductCard';
+import { cx, EmptyState, ErrorState, GridSkeleton, Select } from '../components/ui';
+import { normalize, onSale, priceOf } from '../lib/format';
+import { Link, navigate, type Route } from '../lib/router';
 import { useStore } from '../state/store';
+
+type Sort = 'relevancia' | 'menor' | 'maior' | 'nome' | 'desconto';
 
 export function Catalog({ route }: { route: Route }) {
   const { categories, products, loading, error, reload } = useStore();
   const cat = route.query.get('cat') ?? 'todos';
-  const [q, setQ] = useState(route.query.get('q') ?? '');
+  const urlQ = route.query.get('q') ?? '';
+  const sort = (route.query.get('ordem') as Sort) || 'relevancia';
+  const onlyAvailable = route.query.get('disponiveis') === '1';
+  const [q, setQ] = useState(urlQ);
 
-  // Mantém a busca no endereço (dá para compartilhar o link).
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      const params = new URLSearchParams();
-      if (cat !== 'todos') params.set('cat', cat);
-      if (q.trim()) params.set('q', q.trim());
-      const qs = params.toString();
-      const next = `/catalogo${qs ? `?${qs}` : ''}`;
-      if (`#${next}` !== window.location.hash) navigate(next, { replace: true });
-    }, 250);
-    return () => clearTimeout(t);
-  }, [q, cat]);
+  // Busca do topo (computador) atualiza a busca desta página.
+  useEffect(() => setQ(urlQ), [urlQ]);
 
-  const slugOf = useMemo(() => new Map(categories.map((c) => [c.id, c.slug])), [categories]);
-  const catId = categories.find((c) => c.slug === cat)?.id;
-
-  const list = useMemo(() => {
-    const term = normalize(q.trim());
-    return products
-      .filter((p) => {
-        if (cat === 'ofertas') return onSale(p);
-        if (cat !== 'todos') return p.category_id === catId;
-        return true;
-      })
-      .filter((p) => !term || normalize(`${p.name} ${p.description ?? ''}`).includes(term))
-      .sort((a, b) => Number(b.available) - Number(a.available));
-  }, [products, cat, catId, q]);
-
-  if (loading) return <PageLoader />;
-  if (error) return <ErrorState message={error} onRetry={reload} />;
-
-  const chips = [
-    { slug: 'todos', name: 'Todos' },
-    ...(products.some(onSale) ? [{ slug: 'ofertas', name: 'Ofertas' }] : []),
-    ...categories.map((c) => ({ slug: c.slug, name: c.name })),
-  ];
-  const current = chips.find((c) => c.slug === cat);
-
-  const setCat = (slug: string) => {
-    const params = new URLSearchParams();
-    if (slug !== 'todos') params.set('cat', slug);
-    if (q.trim()) params.set('q', q.trim());
+  const setParam = (changes: Record<string, string | null>) => {
+    const params = new URLSearchParams(route.query);
+    for (const [k, v] of Object.entries(changes)) {
+      if (v == null || v === '' || (k === 'cat' && v === 'todos') || (k === 'ordem' && v === 'relevancia')) params.delete(k);
+      else params.set(k, v);
+    }
     const qs = params.toString();
     navigate(`/catalogo${qs ? `?${qs}` : ''}`, { replace: true });
   };
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 pt-6">
-      <h1 className="font-display text-4xl text-ink">Catálogo</h1>
-      <p className="mt-1 text-[15px] text-ash">Preços atualizados pelo açougue. Itens por quilo têm valor final conforme a pesagem.</p>
+  // Busca digitada no celular entra no endereço com atraso.
+  useEffect(() => {
+    if (q.trim() === urlQ.trim()) return;
+    const t = window.setTimeout(() => setParam({ q: q.trim() || null }), 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
 
-      <div className="sticky top-16 z-20 -mx-4 mt-5 bg-cream/95 px-4 pb-3 pt-2 backdrop-blur-md">
-        <div className="relative">
-          <LuSearch className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ash" />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Buscar picanha, linguiça, frango…"
-            className="h-12 w-full rounded-full bg-paper pl-12 pr-11 text-[16px] ring-1 ring-inset ring-ink/15 placeholder:text-ash/60 focus:outline-none focus:ring-2 focus:ring-blood"
-            aria-label="Buscar produtos"
-          />
-          {q && (
-            <button onClick={() => setQ('')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-ash hover:bg-ink/5" aria-label="Limpar busca">
-              <LuX className="size-4" />
-            </button>
-          )}
-        </div>
-        <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label="Categorias">
-          {chips.map((c) => (
-            <button
-              key={c.slug}
-              role="tab"
-              aria-selected={cat === c.slug}
-              onClick={() => setCat(c.slug)}
-              className={cx(
-                'h-9 shrink-0 rounded-full px-4 text-sm font-semibold transition',
-                cat === c.slug ? (c.slug === 'ofertas' ? 'bg-blood text-white' : 'bg-ink text-cream') : 'bg-paper text-ink ring-1 ring-inset ring-ink/15 hover:ring-ink/30',
+  const catId = categories.find((c) => c.slug === cat)?.id;
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    products.forEach((p) => p.category_id && m.set(p.category_id, (m.get(p.category_id) ?? 0) + 1));
+    return m;
+  }, [products]);
+  const dealsCount = products.filter(onSale).length;
+
+  const list = useMemo(() => {
+    const term = normalize(urlQ.trim());
+    const filtered = products
+      .filter((p) => (cat === 'ofertas' ? onSale(p) : cat === 'todos' ? true : p.category_id === catId))
+      .filter((p) => !onlyAvailable || p.available)
+      .filter((p) => !term || normalize(`${p.name} ${p.description ?? ''}`).includes(term));
+    const sorted = [...filtered];
+    if (sort === 'menor') sorted.sort((a, b) => priceOf(a) - priceOf(b));
+    else if (sort === 'maior') sorted.sort((a, b) => priceOf(b) - priceOf(a));
+    else if (sort === 'nome') sorted.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    else if (sort === 'desconto') sorted.sort((a, b) => (onSale(b) ? 1 - priceOf(b) / b.price : 0) - (onSale(a) ? 1 - priceOf(a) / a.price : 0));
+    return sorted.sort((a, b) => Number(b.available) - Number(a.available));
+  }, [products, cat, catId, urlQ, sort, onlyAvailable]);
+
+  if (error) return <ErrorState message={error} onRetry={reload} />;
+
+  const title = cat === 'ofertas' ? 'Ofertas' : cat === 'todos' ? 'Todos os produtos' : categories.find((c) => c.slug === cat)?.name ?? 'Catálogo';
+  const chips = [
+    { slug: 'todos', name: 'Todos' },
+    ...(dealsCount ? [{ slug: 'ofertas', name: 'Ofertas' }] : []),
+    ...categories.map((c) => ({ slug: c.slug, name: c.name })),
+  ];
+
+  const sortSelect = (
+    <Select value={sort} onChange={(e) => setParam({ ordem: e.target.value })} aria-label="Ordenar" className="h-10 w-auto min-w-[170px] text-[15px]">
+      <option value="relevancia">Mais relevantes</option>
+      <option value="menor">Menor preço</option>
+      <option value="maior">Maior preço</option>
+      <option value="desconto">Maior desconto</option>
+      <option value="nome">Nome (A a Z)</option>
+    </Select>
+  );
+
+  return (
+    <div className="container-page pt-5 md:pt-8">
+      <nav className="mb-3 hidden text-[13px] text-ash md:block" aria-label="Você está em">
+        <Link to="/" className="hover:text-ink">Início</Link> <span aria-hidden>/</span> <span className="text-ink">{title}</span>
+      </nav>
+
+      <div className="grid gap-8 md:grid-cols-[220px_1fr]">
+        {/* Filtros (computador) */}
+        <aside className="hidden md:block">
+          <div className="sticky top-[150px] flex flex-col gap-6">
+            <div>
+              <h2 className="mb-2 font-display text-lg font-semibold">Categorias</h2>
+              <ul className="flex flex-col">
+                <SideItem active={cat === 'todos'} onClick={() => setParam({ cat: 'todos' })} count={products.length}>Todos</SideItem>
+                {dealsCount > 0 && <SideItem active={cat === 'ofertas'} onClick={() => setParam({ cat: 'ofertas' })} count={dealsCount} accent>Ofertas</SideItem>}
+                {categories.map((c) => (
+                  <SideItem key={c.id} active={cat === c.slug} onClick={() => setParam({ cat: c.slug })} count={counts.get(c.id) ?? 0}>{c.name}</SideItem>
+                ))}
+              </ul>
+            </div>
+            <label className="flex cursor-pointer items-center gap-2.5 text-[15px]">
+              <input type="checkbox" checked={onlyAvailable} onChange={(e) => setParam({ disponiveis: e.target.checked ? '1' : null })} className="size-4 accent-[var(--color-blood)]" />
+              Só disponíveis hoje
+            </label>
+          </div>
+        </aside>
+
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="font-display text-[38px] font-bold leading-none md:text-[44px]">{title}</h1>
+              <p className="mt-1.5 text-[14px] text-ash">
+                {loading ? 'Carregando…' : `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}`}
+                {urlQ.trim() && ` para “${urlQ.trim()}”`}
+              </p>
+            </div>
+            <div className="hidden md:block">{sortSelect}</div>
+          </div>
+
+          {/* Busca e filtros (celular) */}
+          <div className="sticky top-16 z-20 -mx-4 mt-4 border-b border-line bg-paper px-4 pb-3 pt-2 md:hidden">
+            <div className="relative">
+              <LuSearch className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-ash" />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar corte, linguiça, kit…" aria-label="Buscar produtos" className="h-11 w-full rounded-md border border-ink/15 bg-cream pl-10 pr-10 text-[16px] focus:border-ink focus:bg-paper focus:outline-none" />
+              {q && (
+                <button onClick={() => setQ('')} className="absolute right-1 top-1/2 -translate-y-1/2 rounded p-2 text-ash" aria-label="Limpar busca"><LuX className="size-4" /></button>
               )}
-            >
-              {c.name}
-            </button>
-          ))}
+            </div>
+            <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label="Categorias">
+              {chips.map((c) => (
+                <button key={c.slug} role="tab" aria-selected={cat === c.slug} onClick={() => setParam({ cat: c.slug })} className={cx('h-9 shrink-0 rounded-md border px-3.5 text-sm font-semibold', cat === c.slug ? 'border-ink bg-ink text-white' : c.slug === 'ofertas' ? 'border-blood/30 text-blood' : 'border-ink/15 text-ink')}>
+                  {c.name}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={onlyAvailable} onChange={(e) => setParam({ disponiveis: e.target.checked ? '1' : null })} className="size-4 accent-[var(--color-blood)]" />
+                Só disponíveis
+              </label>
+              {sortSelect}
+            </div>
+          </div>
+
+          <div className="mt-6">
+            {loading ? (
+              <GridSkeleton />
+            ) : list.length === 0 ? (
+              <EmptyState icon={<LuSearch />} title="Nada encontrado">
+                <p>Confira a grafia ou veja outra categoria.</p>
+                <button onClick={() => { setQ(''); setParam({ q: null, cat: 'todos', disponiveis: null }); }} className="mt-3 font-semibold text-blood underline underline-offset-4">Limpar filtros</button>
+              </EmptyState>
+            ) : (
+              <ProductGrid products={list} />
+            )}
+          </div>
         </div>
       </div>
-
-      <p className="mb-3 mt-2 text-sm text-ash">
-        {list.length} {list.length === 1 ? 'produto' : 'produtos'}
-        {current && current.slug !== 'todos' ? ` em ${current.name}` : ''}
-        {q.trim() ? ` para “${q.trim()}”` : ''}
-      </p>
-
-      {list.length === 0 ? (
-        <EmptyState icon={<LuSearch />} title="Nada encontrado">
-          Tente outro nome ou veja todas as categorias.
-        </EmptyState>
-      ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-          {list.map((p) => (
-            <ProductCard key={p.id} product={p} categorySlug={p.category_id ? slugOf.get(p.category_id) : undefined} />
-          ))}
-        </div>
-      )}
     </div>
+  );
+}
+
+function SideItem({ active, onClick, count, accent, children }: { active: boolean; onClick: () => void; count: number; accent?: boolean; children: ReactNode }) {
+  return (
+    <li>
+      <button onClick={onClick} aria-current={active || undefined} className={cx('flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-[15px] transition-colors', active ? 'bg-ink font-semibold text-white' : 'hover:bg-ink/5', !active && accent && 'font-semibold text-blood')}>
+        <span>{children}</span>
+        <span className={cx('tabular text-[13px]', active ? 'text-white/70' : 'text-ash')}>{count}</span>
+      </button>
+    </li>
   );
 }

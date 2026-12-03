@@ -1,33 +1,37 @@
 @import 'tailwindcss';
 
+/*
+  Identidade Vaca Trem
+  - Branco de balcão e cinza de aço; vermelho de açougue; amarelo só nos cartazes de oferta.
+  - Barlow Condensed para preços e títulos (como as plaquinhas de preço); Barlow no texto.
+*/
 @theme {
-  --font-display: 'Fraunces', ui-serif, Georgia, serif;
-  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Barlow', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --color-ink: #1d1613;
-  --color-coal: #2a211c;
-  --color-smoke: #3a2e27;
-  --color-ash: #75685e;
-  --color-bone: #efe7da;
-  --color-cream: #faf6ef;
-  --color-paper: #fffdf9;
-  --color-blood: #8e1b14;
-  --color-blood-dark: #6f130d;
-  --color-brass: #b48a4f;
-  --color-herb: #3f5a3a;
+  --color-ink: #1d1e20;
+  --color-coal: #2b2c2f;
+  --color-smoke: #45474b;
+  --color-ash: #6a6e72;
+  --color-line: #e3e5e4;
+  --color-bone: #eceeed;
+  --color-cream: #f5f6f5;
+  --color-paper: #ffffff;
+  --color-blood: #b3121a;
+  --color-blood-dark: #8e0d13;
+  --color-tag: #ffd21f;
+  --color-brass: #9a7414;
+  --color-herb: #2e6b3e;
 
-  --radius-card: 1.25rem;
-  --shadow-card: 0 1px 0 rgb(29 22 19 / 0.04), 0 8px 24px -12px rgb(29 22 19 / 0.18);
-  --shadow-lift: 0 18px 40px -18px rgb(29 22 19 / 0.35);
+  --radius-card: 10px;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-lift: 0 16px 40px -16px rgb(0 0 0 / 0.3);
 
-  --animate-rise: rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-fade: fade 0.25s ease-out both;
-  --animate-sheet: sheet 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 0.2s ease-out both;
+  --animate-sheet: sheet 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-drawer: drawer 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-rise: rise 0.25s ease-out both;
 
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: none; }
-  }
   @keyframes fade {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -36,16 +40,22 @@
     from { transform: translateY(100%); }
     to { transform: none; }
   }
+  @keyframes drawer {
+    from { transform: translateX(100%); }
+    to { transform: none; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
-    scroll-behavior: smooth;
   }
   body {
-    @apply bg-cream font-sans text-ink antialiased;
-    font-feature-settings: 'ss01', 'cv11';
+    @apply bg-paper font-sans text-[15px] leading-normal text-ink antialiased;
   }
   :focus-visible {
     outline: 2px solid var(--color-blood);
@@ -58,18 +68,17 @@
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
     }
   }
 }
 
 @layer components {
-  .grain {
-    background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
-    background-size: 3px 3px;
-  }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { scrollbar-width: none; }
   .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  body[data-overlay] .vt-toasts { display: none; }
   .tabular { font-variant-numeric: tabular-nums; }
+  .container-page { @apply mx-auto w-full max-w-[1240px] px-4 md:px-6; }
+  /* pontilhado entre nome e preço, como nos quadros de preço */
+  .leader { @apply min-w-4 flex-1 translate-y-[-4px] border-b-2 border-dotted border-ink/20; }
 }

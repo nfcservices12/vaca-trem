@@ -78,7 +78,7 @@ export function SettingsPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-4 p-5">
-          <h2 className="font-display text-xl">Pedidos</h2>
+          <h2 className="font-display text-xl font-bold">Pedidos</h2>
           <Toggle checked={s.accepting_orders} onChange={(v) => set('accepting_orders', v)} label="Recebendo pedidos pelo site" description="Desligado, o catálogo continua no ar, mas sem finalizar pedido." />
           <Toggle checked={s.pickup_enabled} onChange={(v) => set('pickup_enabled', v)} label="Retirada no açougue" />
           <Toggle checked={s.delivery_enabled} onChange={(v) => set('delivery_enabled', v)} label="Entrega" />
@@ -90,9 +90,9 @@ export function SettingsPage() {
             <p className="mb-2 text-sm font-semibold">Formas de pagamento</p>
             <div className="flex flex-wrap gap-2">
               {s.payment_methods.map((p) => (
-                <span key={p} className="inline-flex h-9 items-center gap-1 rounded-full bg-bone pl-3.5 pr-1.5 text-sm font-semibold">
+                <span key={p} className="inline-flex h-9 items-center gap-1 rounded-md bg-bone pl-3.5 pr-1.5 text-sm font-semibold">
                   {p}
-                  <button onClick={() => set('payment_methods', s.payment_methods.filter((x) => x !== p))} className="rounded-full p-1 text-ash hover:bg-ink/10" aria-label={`Remover ${p}`}><LuX className="size-3.5" /></button>
+                  <button onClick={() => set('payment_methods', s.payment_methods.filter((x) => x !== p))} className="rounded-md p-1 text-ash hover:bg-ink/10" aria-label={`Remover ${p}`}><LuX className="size-3.5" /></button>
                 </span>
               ))}
             </div>
@@ -104,7 +104,7 @@ export function SettingsPage() {
         </Card>
 
         <Card className="flex flex-col gap-4 p-5">
-          <h2 className="font-display text-xl">Contato</h2>
+          <h2 className="font-display text-xl font-bold">Contato</h2>
           <Field label="Nome do açougue" htmlFor="name"><Input id="name" value={s.name} onChange={(e) => set('name', e.target.value)} maxLength={60} /></Field>
           <Field label="WhatsApp comercial" htmlFor="wa" hint="Os pedidos são enviados para este número."><Input id="wa" type="tel" inputMode="tel" value={wa} onChange={(e) => setWa(phoneMask(e.target.value))} placeholder="(31) 99999-0000" /></Field>
           <Field label="Telefone fixo" htmlFor="phone" hint="Opcional"><Input id="phone" value={s.phone} onChange={(e) => set('phone', e.target.value)} maxLength={30} /></Field>
@@ -117,20 +117,20 @@ export function SettingsPage() {
         </Card>
 
         <Card className="flex flex-col gap-3 p-5">
-          <h2 className="font-display text-xl">Horários</h2>
+          <h2 className="font-display text-xl font-bold">Horários</h2>
           {s.hours.length === 0 && <p className="text-[14px] text-ash">Nenhum horário cadastrado.</p>}
           {s.hours.map((h, i) => (
             <div key={i} className="flex items-center gap-2">
               <Input value={h.label} onChange={(e) => setHour(i, { ...h, label: e.target.value })} placeholder="Segunda a sexta" aria-label="Dias" maxLength={40} />
               <Input value={h.time} onChange={(e) => setHour(i, { ...h, time: e.target.value })} placeholder="7h às 19h" aria-label="Horário" maxLength={40} className="max-w-[140px]" />
-              <button onClick={() => set('hours', s.hours.filter((_, k) => k !== i))} className="rounded-full p-2 text-ash hover:bg-blood/10 hover:text-blood" aria-label="Remover linha"><LuTrash2 className="size-4" /></button>
+              <button onClick={() => set('hours', s.hours.filter((_, k) => k !== i))} className="rounded-md p-2 text-ash hover:bg-blood/10 hover:text-blood" aria-label="Remover linha"><LuTrash2 className="size-4" /></button>
             </div>
           ))}
           <Button variant="outline" size="sm" className="w-fit" icon={<LuPlus className="size-4" />} onClick={() => set('hours', [...s.hours, { label: '', time: '' }])}>Adicionar linha</Button>
         </Card>
 
         <Card className="flex flex-col gap-4 p-5">
-          <h2 className="font-display text-xl">Página inicial</h2>
+          <h2 className="font-display text-xl font-bold">Página inicial</h2>
           <Field label="Título do banner" htmlFor="bt" hint="Vazio = nome do açougue"><Input id="bt" value={s.banner_title} onChange={(e) => set('banner_title', e.target.value)} maxLength={80} /></Field>
           <Field label="Texto do banner" htmlFor="bs"><Textarea id="bs" value={s.banner_subtitle} onChange={(e) => set('banner_subtitle', e.target.value)} maxLength={200} className="min-h-20" /></Field>
           <Field label="Aviso no topo do site" htmlFor="ann" hint="Opcional. Ex.: Fechado no feriado de sexta."><Input id="ann" value={s.announcement} onChange={(e) => set('announcement', e.target.value)} maxLength={120} /></Field>
@@ -138,12 +138,12 @@ export function SettingsPage() {
         </Card>
 
         <Card className="flex flex-col gap-3 p-5">
-          <h2 className="font-display text-xl">Logotipo</h2>
+          <h2 className="font-display text-xl font-bold">Logotipo</h2>
           <p className="text-[13px] text-ash">PNG com fundo transparente fica melhor. Sem logo, o site usa o nome escrito.</p>
           <div className="max-w-[260px]"><ImageUpload value={s.logo_url} onChange={(u) => set('logo_url', u)} folder="loja" aspect="aspect-[2/1]" label="Enviar logo" /></div>
         </Card>
         <Card className="flex flex-col gap-3 p-5">
-          <h2 className="font-display text-xl">Foto do banner</h2>
+          <h2 className="font-display text-xl font-bold">Foto do banner</h2>
           <p className="text-[13px] text-ash">Foto horizontal da vitrine, da fachada ou de um corte. Fica escurecida atrás do texto.</p>
           <ImageUpload value={s.banner_url} onChange={(u) => set('banner_url', u)} folder="loja" aspect="aspect-[16/9]" label="Enviar foto do banner" />
         </Card>

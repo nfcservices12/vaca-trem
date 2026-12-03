@@ -40,23 +40,23 @@ export function Login() {
 
   return (
     <div className="grid min-h-dvh bg-ink lg:grid-cols-2">
-      <div className="grain relative hidden flex-col justify-between bg-[radial-gradient(120%_90%_at_100%_0%,#6f130d_0%,transparent_55%)] p-12 text-cream lg:flex">
+      <div className="relative hidden flex-col justify-between p-12 text-white lg:flex">
         <a href="#/" className="flex items-center gap-2 text-sm text-bone/70 hover:text-cream"><LuArrowLeft className="size-4" /> Ver o site</a>
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-brass">Painel da equipe</p>
-          <h1 className="mt-2 font-display text-6xl leading-none">Vaca Trem</h1>
+          <p className="text-sm font-semibold text-brass">Painel da equipe</p>
+          <h1 className="mt-2 font-display text-7xl font-extrabold uppercase leading-none">Vaca Trem</h1>
           <p className="mt-4 max-w-sm text-bone/70">Produtos, preços, pedidos e configurações do açougue em um só lugar.</p>
         </div>
         <span />
       </div>
 
-      <div className="flex items-center justify-center bg-cream px-5 py-10 lg:rounded-l-[2rem]">
+      <div className="flex items-center justify-center bg-paper px-5 py-10">
         <form onSubmit={submit} className="flex w-full max-w-sm flex-col gap-4" noValidate>
           <div className="mb-2 lg:hidden">
-            <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-blood">Painel da equipe</p>
-            <p className="font-display text-4xl">Vaca Trem</p>
+            <p className="text-sm font-semibold text-blood">Painel da equipe</p>
+            <p className="font-display text-4xl font-bold">Vaca Trem</p>
           </div>
-          <h2 className="font-display text-3xl">{mode === 'entrar' ? 'Entrar' : 'Criar acesso'}</h2>
+          <h2 className="font-display text-3xl font-bold">{mode === 'entrar' ? 'Entrar' : 'Criar acesso'}</h2>
           {mode === 'criar' && (
             <Field label="Seu nome" htmlFor="nome">
               <Input id="nome" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
@@ -68,7 +68,7 @@ export function Login() {
           <Field label="Senha" htmlFor="senha" hint={mode === 'criar' ? 'Mínimo de 6 caracteres.' : undefined}>
             <div className="relative">
               <Input id="senha" type={show ? 'text' : 'password'} autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} className="pr-12" />
-              <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-ash hover:bg-ink/5" aria-label={show ? 'Esconder senha' : 'Mostrar senha'}>
+              <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-2 text-ash hover:bg-ink/5" aria-label={show ? 'Esconder senha' : 'Mostrar senha'}>
                 {show ? <LuEyeOff className="size-5" /> : <LuEye className="size-5" />}
               </button>
             </div>

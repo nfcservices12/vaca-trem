@@ -1,127 +1,130 @@
-import { LuArrowRight, LuClock, LuMapPin, LuMessageCircle, LuPercent, LuStore, LuTruck } from 'react-icons/lu';
+import { LuMapPin, LuMessageCircle, LuStore, LuTruck } from 'react-icons/lu';
 import { HoursList } from '../components/Layout';
-import { ProductCard } from '../components/ProductCard';
-import { ErrorState, PageLoader } from '../components/ui';
-import { money, onSale } from '../lib/format';
+import { ProductGrid } from '../components/ProductCard';
+import { ErrorState, GridSkeleton } from '../components/ui';
+import { money, onSale, priceOf, UNIT_LABEL } from '../lib/format';
 import { Link } from '../lib/router';
 import { waLink } from '../lib/whatsapp';
 import { useStore } from '../state/store';
+import type { Product } from '../types';
 
 export function Home() {
   const { settings, categories, products, loading, error, reload } = useStore();
-  if (loading) return <PageLoader />;
-  if (error || !settings) return <ErrorState message={error ?? 'Não foi possível carregar a loja.'} onRetry={reload} />;
+  if (error) return <ErrorState message={error} onRetry={reload} />;
+  if (loading || !settings)
+    return (
+      <div className="container-page py-10">
+        <div className="mb-10 h-64 animate-pulse rounded-xl bg-bone" />
+        <GridSkeleton />
+      </div>
+    );
 
-  const slugOf = new Map(categories.map((c) => [c.id, c.slug]));
   const visible = products.filter((p) => p.available);
-  const featured = visible.filter((p) => p.featured).slice(0, 8);
-  const deals = visible.filter(onSale).slice(0, 8);
+  const deals = visible.filter(onSale);
+  const featured = visible.filter((p) => p.featured && !onSale(p)).slice(0, 8);
+  const board = (deals.length ? deals : visible.filter((p) => p.featured)).slice(0, 6);
   const countByCat = new Map<string, number>();
   products.forEach((p) => p.category_id && countByCat.set(p.category_id, (countByCat.get(p.category_id) ?? 0) + 1));
 
+  const title = settings.banner_title || 'Carne cortada na hora, do jeito que você pede.';
+  const subtitle = settings.banner_subtitle || 'Escolha os cortes, diga o peso e mande o pedido. Você retira no balcão ou recebe em casa.';
+
   return (
     <div>
-      {/* Banner */}
-      <section className="relative overflow-hidden bg-ink text-cream">
-        {settings.banner_url ? (
-          <img src={settings.banner_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" />
-        ) : (
-          <div className="grain absolute inset-0 bg-[radial-gradient(120%_90%_at_85%_0%,#6f130d_0%,transparent_55%),radial-gradient(80%_80%_at_0%_100%,#3a2e27_0%,transparent_60%)]" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
-        <div className="relative mx-auto flex max-w-6xl flex-col gap-5 px-4 pb-12 pt-16 sm:pb-20 sm:pt-24">
-          <span className="animate-rise text-[11px] font-bold uppercase tracking-[0.32em] text-brass">Açougue · Pedidos pelo site</span>
-          <h1 className="max-w-2xl animate-rise font-display text-[42px] font-semibold leading-[1.02] tracking-tight [animation-delay:60ms] sm:text-6xl">
-            {settings.banner_title || settings.name}
-          </h1>
-          {(settings.banner_subtitle || settings.tagline) && (
-            <p className="max-w-lg animate-rise text-[16px] leading-relaxed text-bone/80 [animation-delay:120ms] sm:text-lg">{settings.banner_subtitle || settings.tagline}</p>
-          )}
-          <div className="flex animate-rise flex-wrap gap-3 pt-2 [animation-delay:180ms]">
-            <Link to="/catalogo" className="inline-flex h-12 items-center gap-2 rounded-full bg-blood px-6 font-semibold text-white transition hover:bg-blood-dark">
-              Ver catálogo <LuArrowRight className="size-4" />
-            </Link>
-            {settings.whatsapp && (
-              <a href={waLink(settings.whatsapp, 'Olá! Vim pelo site do açougue.')} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-cream/10 px-5 font-semibold text-cream ring-1 ring-inset ring-cream/25 transition hover:bg-cream/20">
-                <LuMessageCircle className="size-4" /> WhatsApp
-              </a>
-            )}
+      {/* Abertura: chamada + quadro de preços */}
+      <section className="border-b border-line bg-cream">
+        <div className="container-page grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+          <div className="flex flex-col gap-6">
+            <h1 className="max-w-xl font-display text-[44px] font-bold leading-[0.98] tracking-tight text-ink sm:text-[56px] lg:text-[64px]">{title}</h1>
+            <p className="max-w-md text-[17px] leading-relaxed text-smoke">{subtitle}</p>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/catalogo" className="inline-flex h-12 items-center rounded-md bg-blood px-6 font-semibold text-white hover:bg-blood-dark">Ver catálogo e preços</Link>
+              {settings.whatsapp && (
+                <a href={waLink(settings.whatsapp, 'Olá! Vim pelo site do açougue.')} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-md border border-ink/20 bg-paper px-5 font-semibold text-ink hover:border-ink">
+                  <LuMessageCircle className="size-5 text-[#1d8a4b]" /> Falar no WhatsApp
+                </a>
+              )}
+            </div>
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-smoke">
+              {settings.pickup_enabled && <li className="flex items-center gap-2"><LuStore className="size-4 text-ink" /> Retirada no balcão sem taxa</li>}
+              {settings.delivery_enabled && <li className="flex items-center gap-2"><LuTruck className="size-4 text-ink" /> Entrega {settings.delivery_fee > 0 ? `por ${money(settings.delivery_fee)}` : 'com taxa a combinar'}</li>}
+              {settings.min_order > 0 && <li>Pedido mínimo de {money(settings.min_order)}</li>}
+            </ul>
           </div>
-          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-bone/70">
-            {settings.pickup_enabled && (
-              <li className="flex items-center gap-1.5"><LuStore className="size-4 text-brass" /> Retirada no balcão</li>
-            )}
-            {settings.delivery_enabled && (
-              <li className="flex items-center gap-1.5">
-                <LuTruck className="size-4 text-brass" /> Entrega {settings.delivery_fee > 0 ? `· taxa ${money(settings.delivery_fee)}` : ''}
-              </li>
-            )}
-            {settings.min_order > 0 && <li>Pedido mínimo {money(settings.min_order)}</li>}
-          </ul>
+
+          {settings.banner_url ? (
+            <img src={settings.banner_url} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" />
+          ) : (
+            board.length > 0 && <PriceBoard title={deals.length ? 'Ofertas de hoje' : 'Mais pedidos'} items={board} moreTo={deals.length ? '/catalogo?cat=ofertas' : '/catalogo'} />
+          )}
         </div>
       </section>
 
-      {!settings.accepting_orders && (
-        <div className="bg-bone px-4 py-3 text-center text-sm font-semibold text-ink">
-          Pedidos pelo site pausados no momento. Você ainda pode ver os preços.
-        </div>
-      )}
+      {!settings.accepting_orders && <div className="bg-tag px-4 py-3 text-center text-sm font-semibold">Pedidos pelo site pausados no momento. Os preços continuam disponíveis.</div>}
 
       {/* Categorias */}
-      <section className="mx-auto max-w-6xl px-4 pt-10">
-        <SectionTitle eyebrow="Escolha por tipo" title="Categorias" to="/catalogo" />
-        <div className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0 lg:grid-cols-4">
-          {deals.length > 0 && (
-            <Link to="/catalogo?cat=ofertas" className="flex min-w-[150px] snap-start flex-col justify-between gap-6 rounded-2xl bg-blood p-4 text-white transition hover:bg-blood-dark">
-              <LuPercent className="size-6" />
-              <span>
-                <span className="block font-display text-xl">Ofertas</span>
-                <span className="text-[13px] text-white/75">{deals.length} em promoção</span>
-              </span>
-            </Link>
-          )}
+      <section className="container-page pt-12">
+        <SectionHead title="Categorias" to="/catalogo" link="Ver tudo" />
+        <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-4 md:px-0">
           {categories.map((c) => (
-            <Link key={c.id} to={`/catalogo?cat=${c.slug}`} className="flex min-w-[150px] snap-start flex-col justify-between gap-6 rounded-2xl bg-paper p-4 ring-1 ring-ink/10 transition hover:ring-ink/25">
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-ash">{countByCat.get(c.id) ?? 0} itens</span>
-              <span className="font-display text-xl leading-tight text-ink">{c.name}</span>
+            <Link key={c.id} to={`/catalogo?cat=${c.slug}`} className="flex min-w-[140px] flex-col justify-between gap-5 rounded-[10px] border border-line bg-paper p-4 transition-colors hover:border-ink md:min-w-0">
+              <span className="font-display text-[22px] font-semibold leading-none">{c.name}</span>
+              <span className="text-[13px] text-ash">{countByCat.get(c.id) ?? 0} {countByCat.get(c.id) === 1 ? 'produto' : 'produtos'}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* Promoções do dia */}
       {deals.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-12">
-          <SectionTitle eyebrow="Promoções do dia" title="Preço especial" to="/catalogo?cat=ofertas" />
-          <Grid products={deals} slugOf={slugOf} />
+        <section className="container-page pt-14">
+          <SectionHead title="Ofertas" to="/catalogo?cat=ofertas" link="Todas as ofertas" />
+          <ProductGrid products={deals.slice(0, 8)} />
         </section>
       )}
 
-      {/* Destaques */}
       {featured.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-12">
-          <SectionTitle eyebrow="Seleção da casa" title="Destaques" to="/catalogo" />
-          <Grid products={featured} slugOf={slugOf} />
+        <section className="container-page pt-14">
+          <SectionHead title="Destaques da casa" to="/catalogo" link="Ver catálogo" />
+          <ProductGrid products={featured} />
         </section>
       )}
 
-      {/* Informações */}
+      {/* Como pedir: é uma sequência, por isso numerada */}
+      <section className="container-page pt-16">
+        <h2 className="mb-6 font-display text-[32px] font-bold leading-none">Como fazer seu pedido</h2>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {[
+            ['Escolha os cortes', 'Nos produtos por quilo você informa o peso aproximado e pode pedir o corte do seu jeito.'],
+            ['Envie pelo site', 'Informe seu nome, telefone e se vai retirar ou receber em casa.'],
+            ['Confirme no WhatsApp', 'O resumo vai pronto para o açougue. O valor final dos itens por quilo sai na pesagem.'],
+          ].map(([t, d], i) => (
+            <li key={t} className="flex gap-4 rounded-[10px] border border-line p-5">
+              <span className="font-display text-[40px] font-bold leading-[0.8] text-blood">{i + 1}</span>
+              <span>
+                <span className="block font-semibold">{t}</span>
+                <span className="mt-1 block text-[14px] leading-relaxed text-smoke">{d}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {(settings.address || settings.hours.length > 0) && (
-        <section className="mx-auto max-w-6xl px-4 pt-14">
-          <div className="grid gap-4 rounded-3xl bg-bone/60 p-6 sm:grid-cols-2 sm:p-8">
-            {settings.hours.length > 0 && (
-              <div className="flex flex-col gap-3">
-                <h2 className="flex items-center gap-2 font-display text-2xl"><LuClock className="size-5 text-blood" /> Horário de funcionamento</h2>
-                <div className="text-[15px]"><HoursList /></div>
+        <section className="container-page pt-16">
+          <div className="grid gap-8 rounded-xl bg-cream p-6 md:grid-cols-2 md:p-10">
+            {settings.address && (
+              <div>
+                <h2 className="font-display text-[28px] font-bold leading-none">Onde estamos</h2>
+                <p className="mt-3 text-[16px] text-smoke">{settings.address}</p>
+                <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-10 items-center gap-2 rounded-md border border-ink/20 bg-paper px-4 text-sm font-semibold hover:border-ink">
+                  <LuMapPin className="size-4" /> Abrir no mapa
+                </a>
               </div>
             )}
-            {settings.address && (
-              <div className="flex flex-col gap-3">
-                <h2 className="flex items-center gap-2 font-display text-2xl"><LuMapPin className="size-5 text-blood" /> Onde estamos</h2>
-                <p className="text-[15px] text-ink/80">{settings.address}</p>
-                <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-blood hover:underline">
-                  Abrir no mapa <LuArrowRight className="size-4" />
-                </a>
+            {settings.hours.length > 0 && (
+              <div className="max-w-sm">
+                <h2 className="mb-3 font-display text-[28px] font-bold leading-none">Horário de funcionamento</h2>
+                <div className="text-[15px]"><HoursList /></div>
               </div>
             )}
           </div>
@@ -131,26 +134,42 @@ export function Home() {
   );
 }
 
-function SectionTitle({ eyebrow, title, to }: { eyebrow: string; title: string; to: string }) {
+/** Quadro de preços, como o que fica pendurado no açougue. */
+function PriceBoard({ title, items, moreTo }: { title: string; items: Product[]; moreTo: string }) {
+  const num = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
   return (
-    <div className="mb-4 flex items-end justify-between gap-4">
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-blood">{eyebrow}</p>
-        <h2 className="font-display text-[28px] leading-tight text-ink">{title}</h2>
+    <div className="rounded-xl border-2 border-ink bg-paper p-5 shadow-[6px_6px_0_0_var(--color-ink)] sm:p-7">
+      <div className="mb-4 flex items-baseline justify-between gap-4 border-b-2 border-ink pb-3">
+        <h2 className="font-display text-[26px] font-extrabold uppercase leading-none tracking-tight sm:text-[30px]">{title}</h2>
+        <span className="hidden text-[13px] text-ash sm:inline">{new Date().toLocaleDateString('pt-BR', { weekday: 'long' })}</span>
       </div>
-      <Link to={to} className="flex shrink-0 items-center gap-1 text-sm font-semibold text-ash hover:text-ink">
-        Ver tudo <LuArrowRight className="size-4" />
-      </Link>
+      <ul className="flex flex-col">
+        {items.map((p) => (
+          <li key={p.id}>
+            <Link to={`/produto/${p.id}`} className="group flex items-end gap-2 py-2.5">
+              <span className="font-semibold leading-tight group-hover:text-blood">
+                {p.name}
+                {onSale(p) && <span className="tabular ml-2 text-[13px] font-normal text-ash line-through">{num(p.price)}</span>}
+              </span>
+              <span className="leader" aria-hidden />
+              <span className="tabular shrink-0 font-display text-[26px] font-bold leading-none text-blood">
+                {num(priceOf(p))}
+                <span className="ml-0.5 text-[15px] font-semibold text-ash">/{UNIT_LABEL[p.unit]}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link to={moreTo} className="mt-3 inline-block text-sm font-semibold text-ink underline underline-offset-4 hover:text-blood">Ver todos os preços</Link>
     </div>
   );
 }
 
-function Grid({ products, slugOf }: { products: import('../types').Product[]; slugOf: Map<string, string> }) {
+function SectionHead({ title, to, link }: { title: string; to: string; link: string }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-      {products.map((p) => (
-        <ProductCard key={p.id} product={p} categorySlug={p.category_id ? slugOf.get(p.category_id) : undefined} />
-      ))}
+    <div className="mb-5 flex items-end justify-between gap-4">
+      <h2 className="font-display text-[32px] font-bold leading-none">{title}</h2>
+      <Link to={to} className="shrink-0 text-sm font-semibold text-smoke underline-offset-4 hover:text-ink hover:underline">{link}</Link>
     </div>
   );
 }

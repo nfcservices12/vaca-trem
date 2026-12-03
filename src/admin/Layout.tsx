@@ -20,12 +20,12 @@ export function AdminLayout({ profile, section, children }: { profile: Profile; 
       {/* Lateral (computador) */}
       <aside className="sticky top-0 hidden h-dvh flex-col bg-ink p-4 text-bone lg:flex">
         <div className="px-2 pb-6 pt-2">
-          <p className="font-display text-2xl text-cream">Vaca Trem</p>
-          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brass">Painel</p>
+          <p className="font-display text-2xl font-bold text-cream">Vaca Trem</p>
+          <p className="text-sm font-semibold text-brass">Painel</p>
         </div>
         <nav className="flex flex-1 flex-col gap-1">
           {nav.map((n) => (
-            <Link key={n.key} to={n.to} className={cx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold transition', section === n.key ? 'bg-cream/10 text-cream' : 'text-bone/60 hover:bg-cream/5 hover:text-cream')}>
+            <Link key={n.key} to={n.to} className={cx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold transition', section === n.key ? 'bg-white/10 text-white' : 'text-bone/60 hover:bg-cream/5 hover:text-cream')}>
               <n.icon className="size-5" /> {n.label}
             </Link>
           ))}
@@ -45,10 +45,10 @@ export function AdminLayout({ profile, section, children }: { profile: Profile; 
       {/* Topo (celular) */}
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink/10 bg-cream/90 px-4 backdrop-blur-md lg:hidden">
-          <span className="font-display text-xl">Vaca Trem <span className="ml-1 align-middle text-[10px] font-bold uppercase tracking-[0.25em] text-blood">Painel</span></span>
+          <span className="font-display text-xl font-bold">Vaca Trem <span className="ml-1 align-middle text-sm font-semibold text-blood">Painel</span></span>
           <div className="flex items-center gap-1">
-            <a href="#/" target="_blank" rel="noopener" className="rounded-full p-2.5 text-ash hover:bg-ink/5" aria-label="Ver o site"><LuExternalLink className="size-5" /></a>
-            <button onClick={() => auth.signOut()} className="rounded-full p-2.5 text-ash hover:bg-ink/5" aria-label="Sair"><LuLogOut className="size-5" /></button>
+            <a href="#/" target="_blank" rel="noopener" className="rounded-md p-2.5 text-ash hover:bg-ink/5" aria-label="Ver o site"><LuExternalLink className="size-5" /></a>
+            <button onClick={() => auth.signOut()} className="rounded-md p-2.5 text-ash hover:bg-ink/5" aria-label="Sair"><LuLogOut className="size-5" /></button>
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-5 lg:px-8 lg:pb-10 lg:pt-8">{children}</main>
@@ -70,7 +70,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-display text-3xl leading-tight lg:text-4xl">{title}</h1>
+        <h1 className="font-display text-[34px] font-bold leading-none lg:text-[42px]">{title}</h1>
         {subtitle && <p className="mt-1 text-[14px] text-ash">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

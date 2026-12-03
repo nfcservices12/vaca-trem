@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { LuArrowLeft, LuCircleAlert, LuStore, LuTruck } from 'react-icons/lu';
-import { Button, cx, EmptyState, Field, Input, PageLoader, Select, Textarea } from '../components/ui';
+import { useEffect, useState, type ReactNode } from 'react';
+import { LuArrowLeft, LuCircleAlert, LuLock, LuStore, LuTruck } from 'react-icons/lu';
+import { Button, cx, EmptyState, Field, Input, PageLoader, Textarea } from '../components/ui';
 import { orderErrorMessage } from '../lib/errors';
 import { money, phoneMask, qtyLabel } from '../lib/format';
 import { Link, navigate } from '../lib/router';
@@ -11,6 +11,18 @@ import { useStore } from '../state/store';
 
 const PROFILE_KEY = 'vt-customer';
 export const RECEIPT_KEY = 'vt-last-order';
+
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <fieldset className="border-b border-line pb-8">
+      <legend className="mb-5 flex items-center gap-3">
+        <span className="flex size-8 items-center justify-center rounded-md bg-ink font-display text-lg font-bold text-white">{n}</span>
+        <span className="font-display text-[26px] font-bold leading-none">{title}</span>
+      </legend>
+      <div className="flex flex-col gap-4">{children}</div>
+    </fieldset>
+  );
+}
 
 export function Checkout() {
   const cart = useCart();
@@ -42,7 +54,7 @@ export function Checkout() {
   if (cart.count === 0)
     return (
       <EmptyState title="Carrinho vazio">
-        <Link to="/catalogo" className="font-semibold text-blood">Ir para o catálogo</Link>
+        <Link to="/catalogo" className="font-semibold text-blood underline underline-offset-4">Ir para o catálogo</Link>
       </EmptyState>
     );
 
@@ -59,7 +71,7 @@ export function Checkout() {
     const e = validateCheckout(form);
     setErrors(e);
     if (Object.keys(e).length) {
-      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      window.setTimeout(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0);
       return;
     }
     setSubmitting(true);
@@ -71,7 +83,7 @@ export function Checkout() {
         address: form.address,
         payment_method: form.payment,
         notes: form.notes,
-        items: cart.lines.filter((l) => cart.entries.find((e) => e.productId === l.productId)?.product?.available),
+        items: cart.lines.filter((l) => cart.entries.find((x) => x.productId === l.productId)?.product?.available),
       });
       try {
         localStorage.setItem(PROFILE_KEY, JSON.stringify({ name: form.name, phone: form.phone, address: form.address }));
@@ -91,107 +103,101 @@ export function Checkout() {
 
   const options = [
     settings.pickup_enabled && { v: 'retirada' as const, label: 'Retirar no açougue', sub: 'Sem taxa', icon: LuStore },
-    settings.delivery_enabled && { v: 'entrega' as const, label: 'Receber em casa', sub: settings.delivery_fee > 0 ? `Taxa ${money(settings.delivery_fee)}` : 'Taxa a combinar', icon: LuTruck },
+    settings.delivery_enabled && { v: 'entrega' as const, label: 'Receber em casa', sub: settings.delivery_fee > 0 ? `Taxa de ${money(settings.delivery_fee)}` : 'Taxa a combinar', icon: LuTruck },
   ].filter(Boolean) as { v: 'retirada' | 'entrega'; label: string; sub: string; icon: typeof LuStore }[];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-4">
-      <Link to="/carrinho" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ash hover:text-ink">
-        <LuArrowLeft className="size-4" /> Carrinho
+    <div className="container-page pt-5 md:pt-10">
+      <Link to="/carrinho" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-smoke hover:text-ink">
+        <LuArrowLeft className="size-4" /> Voltar ao carrinho
       </Link>
-      <h1 className="font-display text-4xl">Finalizar pedido</h1>
-      <p className="mt-1 text-[15px] text-ash">O pagamento é feito na entrega ou na retirada.</p>
+      <h1 className="font-display text-[44px] font-bold leading-none">Finalizar pedido</h1>
+      <p className="mt-2 text-[15px] text-ash">Você paga na retirada ou na entrega. Nada é cobrado pelo site.</p>
 
-      <form onSubmit={submit} noValidate className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="flex flex-col gap-5">
-          <fieldset className="flex flex-col gap-4 rounded-3xl bg-paper p-5 ring-1 ring-ink/5">
-            <legend className="sr-only">Seus dados</legend>
-            <h2 className="font-display text-xl">Seus dados</h2>
-            <Field label="Nome" htmlFor="name" error={errors.name}>
-              <Input id="name" autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} invalid={!!errors.name} maxLength={80} />
-            </Field>
-            <Field label="Telefone / WhatsApp" htmlFor="phone" error={errors.phone}>
-              <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => set('phone', phoneMask(e.target.value))} placeholder="(31) 99999-0000" invalid={!!errors.phone} />
-            </Field>
-          </fieldset>
-
-          <fieldset className="flex flex-col gap-4 rounded-3xl bg-paper p-5 ring-1 ring-ink/5">
-            <legend className="sr-only">Recebimento</legend>
-            <h2 className="font-display text-xl">Como quer receber?</h2>
-            <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
-              {options.map((o) => (
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={form.fulfillment === o.v}
-                  key={o.v}
-                  onClick={() => set('fulfillment', o.v)}
-                  className={cx('flex items-center gap-3 rounded-2xl p-4 text-left ring-1 ring-inset transition', form.fulfillment === o.v ? 'bg-ink text-cream ring-ink' : 'bg-cream ring-ink/15 hover:ring-ink/30')}
-                >
-                  <o.icon className="size-6 shrink-0" />
-                  <span>
-                    <span className="block font-semibold">{o.label}</span>
-                    <span className={cx('text-[13px]', form.fulfillment === o.v ? 'text-cream/70' : 'text-ash')}>{o.sub}</span>
-                  </span>
-                </button>
-              ))}
+      <form onSubmit={submit} noValidate className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
+        <div className="flex max-w-2xl flex-col gap-8">
+          <Step n={1} title="Seus dados">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Nome" htmlFor="name" error={errors.name}>
+                <Input id="name" autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} invalid={!!errors.name} maxLength={80} />
+              </Field>
+              <Field label="Telefone com WhatsApp" htmlFor="phone" error={errors.phone}>
+                <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => set('phone', phoneMask(e.target.value))} placeholder="(31) 99999-0000" invalid={!!errors.phone} />
+              </Field>
             </div>
-            {form.fulfillment === 'entrega' && (
-              <Field label="Endereço de entrega" htmlFor="address" error={errors.address} hint="Rua, número, bairro e ponto de referência.">
+          </Step>
+
+          <Step n={2} title="Como quer receber">
+            <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Forma de recebimento">
+              {options.map((o) => {
+                const on = form.fulfillment === o.v;
+                return (
+                  <button type="button" role="radio" aria-checked={on} key={o.v} onClick={() => set('fulfillment', o.v)} className={cx('flex items-center gap-3 rounded-md border-2 p-4 text-left transition-colors', on ? 'border-ink bg-cream' : 'border-line hover:border-ink/40')}>
+                    <span className={cx('flex size-5 shrink-0 items-center justify-center rounded-full border-2', on ? 'border-blood' : 'border-ink/30')}>{on && <span className="size-2.5 rounded-full bg-blood" />}</span>
+                    <o.icon className="size-6 shrink-0 text-ink" />
+                    <span>
+                      <span className="block font-semibold">{o.label}</span>
+                      <span className="text-[13px] text-ash">{o.sub}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {form.fulfillment === 'entrega' ? (
+              <Field label="Endereço de entrega" htmlFor="address" error={errors.address} hint="Rua, número, bairro e um ponto de referência.">
                 <Textarea id="address" autoComplete="street-address" value={form.address} onChange={(e) => set('address', e.target.value)} invalid={!!errors.address} maxLength={300} className="min-h-20" />
               </Field>
+            ) : (
+              settings.address && <p className="text-[15px] text-smoke">Retire em <span className="font-semibold text-ink">{settings.address}</span></p>
             )}
-            {form.fulfillment === 'retirada' && settings.address && <p className="text-[14px] text-ash">Retirada em: <span className="text-ink">{settings.address}</span></p>}
-          </fieldset>
+          </Step>
 
-          <fieldset className="flex flex-col gap-4 rounded-3xl bg-paper p-5 ring-1 ring-ink/5">
-            <legend className="sr-only">Pagamento</legend>
-            <h2 className="font-display text-xl">Pagamento</h2>
-            <Field label="Forma de pagamento preferida" htmlFor="payment" error={errors.payment}>
-              <Select id="payment" value={form.payment} onChange={(e) => set('payment', e.target.value)} invalid={!!errors.payment}>
-                {settings.payment_methods.map((m) => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Observações do pedido" htmlFor="notes" error={errors.notes} hint="Opcional. Ex.: troco para R$ 100, entregar após as 17h.">
+          <Step n={3} title="Pagamento">
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Forma de pagamento">
+              {settings.payment_methods.map((m) => {
+                const on = form.payment === m;
+                return (
+                  <button type="button" role="radio" aria-checked={on} key={m} onClick={() => set('payment', m)} className={cx('h-11 rounded-md border-2 px-4 text-[15px] font-semibold transition-colors', on ? 'border-ink bg-ink text-white' : 'border-line hover:border-ink/40')}>
+                    {m}
+                  </button>
+                );
+              })}
+            </div>
+            {errors.payment && <p className="text-[13px] font-medium text-blood">{errors.payment}</p>}
+            <Field label="Observações do pedido" htmlFor="notes" error={errors.notes} hint="Opcional. Ex.: troco para R$ 100, entregar depois das 17h.">
               <Textarea id="notes" value={form.notes} onChange={(e) => set('notes', e.target.value)} maxLength={500} className="min-h-20" />
             </Field>
-          </fieldset>
+          </Step>
         </div>
 
-        <aside className="h-fit rounded-3xl bg-paper p-5 shadow-[var(--shadow-card)] ring-1 ring-ink/5 lg:sticky lg:top-24">
-          <h2 className="font-display text-2xl">Seu pedido</h2>
-          <ul className="mt-3 flex flex-col gap-2 border-b border-ink/10 pb-3 text-[14px]">
-            {cart.entries.filter((e) => e.product?.available).map((e) => (
-              <li key={e.productId} className="flex justify-between gap-3">
+        <aside className="h-fit rounded-xl border border-line p-5 lg:sticky lg:top-[150px]">
+          <h2 className="font-display text-2xl font-bold">Seu pedido</h2>
+          <ul className="mt-3 flex flex-col gap-3 border-b border-line pb-4 text-[14px]">
+            {cart.entries.filter((x) => x.product?.available).map((x) => (
+              <li key={x.productId} className="flex justify-between gap-3">
                 <span className="min-w-0">
-                  <span className="font-semibold">{qtyLabel(e.quantity, e.product!.unit)}</span> {e.product!.name}
-                  {e.notes && <span className="block truncate text-[12px] text-ash">Obs.: {e.notes}</span>}
+                  <span className="font-semibold">{qtyLabel(x.quantity, x.product!.unit)}</span> {x.product!.name}
+                  {x.notes && <span className="block truncate text-[13px] text-ash">{x.notes}</span>}
                 </span>
-                <span className="tabular shrink-0">{money(e.lineTotal)}</span>
+                <span className="tabular shrink-0">{money(x.lineTotal)}</span>
               </li>
             ))}
           </ul>
-          <dl className="mt-3 flex flex-col gap-1.5 text-[15px]">
+          <dl className="mt-4 flex flex-col gap-1.5 text-[15px]">
             <div className="flex justify-between"><dt className="text-ash">Subtotal</dt><dd className="tabular">{money(cart.subtotal)}</dd></div>
-            {form.fulfillment === 'entrega' && (
-              <div className="flex justify-between"><dt className="text-ash">Entrega</dt><dd className="tabular">{fee > 0 ? money(fee) : 'a combinar'}</dd></div>
-            )}
-            <div className="mt-1 flex justify-between text-lg font-bold"><dt>Total estimado</dt><dd className="tabular">{money(total)}</dd></div>
+            {form.fulfillment === 'entrega' && <div className="flex justify-between"><dt className="text-ash">Entrega</dt><dd className="tabular">{fee > 0 ? money(fee) : 'A combinar'}</dd></div>}
+            <div className="mt-2 flex items-baseline justify-between border-t border-line pt-3"><dt className="font-semibold">Total estimado</dt><dd className="tabular font-display text-[28px] font-bold">{money(total)}</dd></div>
           </dl>
-          {cart.hasWeight && <p className="mt-2 text-[12px] text-ash">Valor final conforme a pesagem dos itens por quilo.</p>}
+          {cart.hasWeight && <p className="mt-1 text-[13px] text-ash">Itens por quilo: o valor final sai na pesagem.</p>}
 
           {serverError && (
-            <p className="mt-4 flex gap-2 rounded-xl bg-blood/10 p-3 text-[13px] font-semibold text-blood" role="alert">
+            <p className="mt-4 flex gap-2 rounded-md bg-blood/8 p-3 text-[14px] font-semibold text-blood" role="alert">
               <LuCircleAlert className="mt-0.5 size-4 shrink-0" /> {serverError}
             </p>
           )}
 
-          <Button type="submit" size="lg" className="mt-5 w-full" loading={submitting}>
-            Enviar pedido
-          </Button>
-          <p className="mt-2 text-center text-[12px] text-ash">Na próxima tela você confirma pelo WhatsApp.</p>
+          <Button type="submit" size="lg" className="mt-5 w-full" loading={submitting}>Enviar pedido</Button>
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[13px] text-ash"><LuLock className="size-3.5" /> Depois você confirma pelo WhatsApp do açougue.</p>
         </aside>
       </form>
     </div>

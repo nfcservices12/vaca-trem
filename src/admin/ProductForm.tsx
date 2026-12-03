@@ -89,7 +89,7 @@ export function ProductForm({ id }: { id: string | null }) {
       <Link to="/admin/produtos" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ash hover:text-ink">
         <LuArrowLeft className="size-4" /> Produtos
       </Link>
-      <h1 className="mb-5 font-display text-3xl lg:text-4xl">{id ? 'Editar produto' : 'Novo produto'}</h1>
+      <h1 className="mb-5 font-display text-[34px] font-bold leading-none lg:text-[42px]">{id ? 'Editar produto' : 'Novo produto'}</h1>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-4">
@@ -109,7 +109,7 @@ export function ProductForm({ id }: { id: string | null }) {
           </Card>
 
           <Card className="flex flex-col gap-4 p-5">
-            <h2 className="font-display text-xl">Preço e venda</h2>
+            <h2 className="font-display text-xl font-bold">Preço e venda</h2>
             <Field label="Vendido por" htmlFor="unit">
               <Select id="unit" value={v.unit} onChange={(e) => set('unit', e.target.value)}>
                 {UNIT_OPTIONS.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}

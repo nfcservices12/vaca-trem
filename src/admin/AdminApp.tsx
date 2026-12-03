@@ -59,7 +59,7 @@ export default function AdminApp({ route }: { route: Route }) {
       <div className="flex min-h-dvh items-center justify-center bg-cream px-6">
         <div className="flex max-w-sm flex-col items-center gap-3 text-center">
           <LuClock className="size-10 text-brass" />
-          <h1 className="font-display text-3xl">Aguardando liberação</h1>
+          <h1 className="font-display text-3xl font-bold">Aguardando liberação</h1>
           <p className="text-[15px] text-ash">
             Sua conta <b className="text-ink">{session.user.email}</b> foi criada. Peça para o administrador liberar seu acesso em “Equipe”.
           </p>

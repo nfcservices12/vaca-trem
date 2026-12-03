@@ -83,6 +83,27 @@ export function Products() {
     }
   };
 
+  const actions = (p: Product, mobile = false) => (
+    <div className={cx('flex items-center gap-2', mobile && 'border-t border-line pt-2 sm:border-0 sm:pt-0')}>
+                  <button
+                    onClick={() => patch(p, { available: !p.available }, p.available ? 'Marcado como indisponível' : 'Disponível de novo')}
+                    disabled={busy === p.id}
+                    className={cx('h-9 flex-1 rounded-md px-3 text-[13px] font-semibold border sm:flex-none', p.available ? 'border-herb/30 bg-herb/10 text-herb' : 'border-ink/15 bg-ink/5 text-ash')}
+                  >
+                    {p.available ? 'Disponível' : 'Indisponível'}
+                  </button>
+                  <button onClick={() => patch(p, { featured: !p.featured }, p.featured ? 'Tirado dos destaques' : 'Destacado na página inicial')} disabled={busy === p.id} className={cx('flex size-9 items-center justify-center rounded-md border', p.featured ? 'border-ink bg-ink text-tag' : 'border-ink/15 text-ash')} aria-label={p.featured ? 'Remover destaque' : 'Destacar'}>
+                    <LuStar className={cx('size-4', p.featured && 'fill-current')} />
+                  </button>
+                  <Link to={`/admin/produtos/${p.id}`} className="flex size-9 items-center justify-center rounded-md text-ink border border-ink/15" aria-label="Editar">
+                    <LuPencil className="size-4" />
+                  </Link>
+                  <button onClick={() => setToDelete(p)} className="flex size-9 items-center justify-center rounded-md text-blood border border-blood/25" aria-label="Excluir">
+                    <LuTrash2 className="size-4" />
+                  </button>
+                </div>
+  );
+
   if (loading) return <PageLoader />;
   if (error) return <ErrorState message={error} onRetry={() => reload()} />;
 
@@ -104,7 +125,7 @@ export function Products() {
       />
 
       {demoCount > 0 && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brass/10 p-4 text-[14px] text-[#6b4f22] ring-1 ring-inset ring-brass/30">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-[#f6efdc] p-4 text-[14px] text-brass border border-brass/30">
           <p><b>{demoCount} produtos de exemplo</b> com preços fictícios. Edite e desmarque “exemplo”, ou apague todos.</p>
           <Button size="sm" variant="danger" onClick={() => setConfirmDemo(true)}>Apagar exemplos</Button>
         </div>
@@ -112,7 +133,7 @@ export function Products() {
 
       <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         {filters.map((f) => (
-          <button key={f.v} onClick={() => navigate(`/admin/produtos${f.v === 'todos' ? '' : `?filtro=${f.v}`}`, { replace: true })} className={cx('h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold', filter === f.v ? 'bg-ink text-cream' : 'bg-paper ring-1 ring-inset ring-ink/15')}>
+          <button key={f.v} onClick={() => navigate(`/admin/produtos${f.v === 'todos' ? '' : `?filtro=${f.v}`}`, { replace: true })} className={cx('h-9 shrink-0 rounded-md px-3.5 text-sm font-semibold', filter === f.v ? 'bg-ink text-cream' : 'bg-paper border border-ink/15')}>
             {f.label}
           </button>
         ))}
@@ -120,7 +141,7 @@ export function Products() {
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_220px]">
         <div className="relative">
           <LuSearch className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ash" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar produto" className="h-12 w-full rounded-xl bg-paper pl-10 pr-3 text-[16px] ring-1 ring-inset ring-ink/15 focus:outline-none focus:ring-2 focus:ring-blood" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar produto" className="h-12 w-full rounded-xl bg-paper pl-10 pr-3 text-[16px] border border-ink/15 focus:outline-none focus:ring-2 focus:ring-blood" />
         </div>
         <Select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Filtrar categoria">
           <option value="">Todas as categorias</option>
@@ -133,11 +154,53 @@ export function Products() {
           {products.length === 0 ? <Link to="/admin/produtos/novo" className="font-semibold text-blood">Cadastrar o primeiro produto</Link> : 'Nada com esse filtro.'}
         </EmptyState>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <>
+        <div className="hidden overflow-hidden rounded-[10px] border border-line bg-paper lg:block">
+          <table className="w-full text-left text-[14px]">
+            <thead className="border-b border-line bg-cream text-[13px] text-ash">
+              <tr>
+                <th className="px-4 py-3 font-semibold">Produto</th>
+                <th className="px-4 py-3 font-semibold">Categoria</th>
+                <th className="px-4 py-3 text-right font-semibold">Preço</th>
+                <th className="px-4 py-3 font-semibold">Situação</th>
+                <th className="px-4 py-3 text-right font-semibold">Ações</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {list.map((p) => {
+                const c = p.category_id ? catName.get(p.category_id) : undefined;
+                return (
+                  <tr key={p.id} className={cx('transition-colors hover:bg-cream/60', busy === p.id && 'opacity-60')}>
+                    <td className="px-4 py-2.5">
+                      <Link to={`/admin/produtos/${p.id}`} className="flex items-center gap-3">
+                        <span className="size-11 shrink-0 overflow-hidden rounded-md bg-bone"><ProductImage product={p} categorySlug={c?.slug} sizes="thumb" /></span>
+                        <span className="font-semibold hover:text-blood">{p.name}</span>
+                      </Link>
+                    </td>
+                    <td className="px-4 py-2.5 text-smoke">{c?.name ?? 'Sem categoria'}</td>
+                    <td className="tabular px-4 py-2.5 text-right">
+                      {onSale(p) ? (<><s className="mr-1.5 text-[12px] text-ash">{money(p.price)}</s><b className="text-blood">{money(p.promo_price!)}</b></>) : <b>{money(p.price)}</b>}
+                      <span className="text-ash">/{UNIT_LABEL[p.unit]}</span>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <div className="flex flex-wrap gap-1">
+                        {p.is_demo && <Badge tone="demo">Exemplo</Badge>}
+                        {p.featured && <Badge tone="star">Destaque</Badge>}
+                        {onSale(p) && <Badge tone="sale">Oferta</Badge>}
+                      </div>
+                    </td>
+                    <td className="px-4 py-2.5"><div className="flex justify-end">{actions(p)}</div></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <ul className="flex flex-col gap-2 lg:hidden">
           {list.map((p) => {
             const c = p.category_id ? catName.get(p.category_id) : undefined;
             return (
-              <li key={p.id} className={cx('flex flex-col gap-3 rounded-2xl bg-paper p-3 shadow-[var(--shadow-card)] ring-1 ring-ink/5 sm:flex-row sm:items-center', busy === p.id && 'opacity-60')}>
+              <li key={p.id} className={cx('flex flex-col gap-3 rounded-[10px] bg-paper p-3 border border-line sm:flex-row sm:items-center', busy === p.id && 'opacity-60')}>
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <Link to={`/admin/produtos/${p.id}`} className="size-16 shrink-0 overflow-hidden rounded-xl bg-bone">
                     <ProductImage product={p} categorySlug={c?.slug} sizes="thumb" />
@@ -160,28 +223,12 @@ export function Products() {
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 border-t border-ink/5 pt-2 sm:border-0 sm:pt-0">
-                  <button
-                    onClick={() => patch(p, { available: !p.available }, p.available ? 'Marcado como indisponível' : 'Disponível de novo')}
-                    disabled={busy === p.id}
-                    className={cx('h-9 flex-1 rounded-full px-3 text-[13px] font-semibold ring-1 ring-inset sm:flex-none', p.available ? 'bg-herb/10 text-herb ring-herb/30' : 'bg-ink/5 text-ash ring-ink/15')}
-                  >
-                    {p.available ? 'Disponível' : 'Indisponível'}
-                  </button>
-                  <button onClick={() => patch(p, { featured: !p.featured }, p.featured ? 'Tirado dos destaques' : 'Destacado na página inicial')} disabled={busy === p.id} className={cx('flex size-9 items-center justify-center rounded-full ring-1 ring-inset', p.featured ? 'bg-ink text-brass ring-ink' : 'text-ash ring-ink/15')} aria-label={p.featured ? 'Remover destaque' : 'Destacar'}>
-                    <LuStar className={cx('size-4', p.featured && 'fill-current')} />
-                  </button>
-                  <Link to={`/admin/produtos/${p.id}`} className="flex size-9 items-center justify-center rounded-full text-ink ring-1 ring-inset ring-ink/15" aria-label="Editar">
-                    <LuPencil className="size-4" />
-                  </Link>
-                  <button onClick={() => setToDelete(p)} className="flex size-9 items-center justify-center rounded-full text-blood ring-1 ring-inset ring-blood/25" aria-label="Excluir">
-                    <LuTrash2 className="size-4" />
-                  </button>
-                </div>
+                {actions(p, true)}
               </li>
             );
           })}
         </ul>
+        </>
       )}
 
       <ConfirmDialog open={!!toDelete} title="Excluir produto?" message={<>“{toDelete?.name}” sai do site. Pedidos antigos continuam com o nome registrado.</>} confirmLabel="Excluir" danger loading={deleting} onClose={() => setToDelete(null)} onConfirm={doDelete} />
