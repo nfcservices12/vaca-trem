@@ -36,14 +36,16 @@ function TopBar() {
   const first = settings.hours[0];
   if (!first && !settings.whatsapp && !settings.address) return null;
   return (
-    <div className="hidden bg-wine-deep text-[13px] text-white/75 md:block">
-      <div className="container-page flex h-9 items-center justify-between gap-6">
-        <span className="flex items-center gap-5">
-          <OpenBadge />
+    <div className="bg-wine-deep text-[14px] text-white/80">
+      <div className="container-page flex h-10 items-center justify-between gap-6">
+        <span className="flex min-w-0 items-center gap-5">
+          <OpenBadge className="text-[15px] text-white" />
           {!first && <LuClock className="size-3.5" />}
-          <RatingBadge className="[&_svg]:size-3.5" />
+          <span className="hidden sm:inline">
+            <RatingBadge className="[&_svg]:size-3.5" />
+          </span>
         </span>
-        <span className="flex items-center gap-5">
+        <span className="hidden items-center gap-5 md:flex">
           {settings.address && (
             <a href={settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-white">
               <LuMapPin className="size-3.5" /> {settings.address}
