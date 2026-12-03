@@ -36,7 +36,7 @@ function TopBar() {
   const first = settings.hours[0];
   if (!first && !settings.whatsapp && !settings.address) return null;
   return (
-    <div className="hidden bg-wine-deep text-[13px] text-white/75 md:block">
+    <div className="hidden bg-black text-[13px] text-white/75 md:block">
       <div className="container-page flex h-9 items-center justify-between gap-6">
         <span className="flex items-center gap-5">
           <OpenBadge />
@@ -118,7 +118,7 @@ function Header() {
     <>
       {settings?.announcement && <div className="bg-tag px-4 py-2 text-center text-[14px] font-semibold text-ink">{settings.announcement}</div>}
       <TopBar />
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-wine-dark/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-black/95 backdrop-blur">
         <div className="container-page flex h-16 items-center gap-4 md:h-[76px] md:gap-8">
           <Link to="/" aria-label="Página inicial" className="shrink-0">
             <BrandMark light />
