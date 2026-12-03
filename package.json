@@ -1,0 +1,22 @@
+{
+  "name": "vaca-trem",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Sistema do açougue Vaca Trem: catálogo, pedidos e painel administrativo",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-icons": "^5.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
+  }
+}
