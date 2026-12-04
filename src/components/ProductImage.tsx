@@ -11,6 +11,8 @@ const ICON: Record<string, typeof LuBeef> = {
   frangos: LuDrumstick,
   espetos: LuFlame,
   linguicas: LuUtensils,
+  miudos: LuBeef,
+  embutidos: LuSandwich,
   hamburgueres: LuSandwich,
   kits: LuPackage,
   temperados: LuFlame,
