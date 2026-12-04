@@ -75,6 +75,6 @@ Depois é só enviar `docs/` para o GitHub. O GitHub Pages publica sozinho (Sett
 
 ## Ainda falta (dados do cliente)
 
-- WhatsApp, endereço, horários, Instagram, taxa de entrega e pedido mínimo → painel, **Loja**
+- WhatsApp, endereço, horários, Instagram, pedido mínimo → painel, **Loja**
 - Logo e foto do banner → painel, **Loja**
 - Produtos reais com fotos → painel, **Produtos** (os de exemplo têm o selo “Exemplo” e podem ser apagados de uma vez)

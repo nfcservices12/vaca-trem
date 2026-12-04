@@ -17,7 +17,6 @@ export function SettingsPage() {
   const { data, loading, error, reload } = useAsync(getSettings, []);
   const toast = useToast();
   const [s, setS] = useState<StoreSettings | null>(null);
-  const [fee, setFee] = useState('');
   const [min, setMin] = useState('');
   const [wa, setWa] = useState('');
   const [newPay, setNewPay] = useState('');
@@ -27,7 +26,6 @@ export function SettingsPage() {
   useEffect(() => {
     if (!data) return;
     setS(data);
-    setFee(money2(data.delivery_fee));
     setMin(money2(data.min_order));
     setRating(data.google_rating != null ? String(data.google_rating).replace('.', ',') : '');
     setWa(phoneMask(data.whatsapp.replace(/^55(?=\d{10,11}$)/, '')));
@@ -42,12 +40,11 @@ export function SettingsPage() {
   const save = async () => {
     const waDigits = wa.replace(/\D/g, '');
     if (waDigits && (waDigits.length < 10 || waDigits.length > 13)) return toast('WhatsApp inválido: use DDD + número.', 'error');
-    const feeN = parseMoney(fee) ?? 0;
     const minN = parseMoney(min) ?? 0;
     if (!s.name.trim()) return toast('Informe o nome do açougue.', 'error');
     const ratingN = rating.trim() ? parseMoney(rating) : null;
     if (ratingN != null && (ratingN < 0 || ratingN > 5)) return toast('A nota do Google vai de 0 a 5.', 'error');
-    if (!s.delivery_enabled && !s.pickup_enabled) return toast('Deixe ao menos entrega ou retirada ativa.', 'error');
+    if (!s.pickup_enabled) return toast('Deixe a retirada ativa.', 'error');
     if (s.payment_methods.length === 0) return toast('Cadastre ao menos uma forma de pagamento.', 'error');
     setSaving(true);
     try {
@@ -56,7 +53,8 @@ export function SettingsPage() {
         ...rest,
         name: s.name.trim(),
         whatsapp: waDigits,
-        delivery_fee: feeN,
+        delivery_enabled: false,
+        delivery_fee: 0,
         min_order: minN,
         google_rating: ratingN,
         hours: s.hours.filter((h) => h.label.trim() || h.time.trim()).map((h) => ({ label: h.label.trim(), time: h.time.trim() })),
@@ -86,9 +84,7 @@ export function SettingsPage() {
           <h2 className="font-display text-xl font-bold">Pedidos</h2>
           <Toggle checked={s.accepting_orders} onChange={(v) => set('accepting_orders', v)} label="Recebendo pedidos pelo site" description="Desligado, o catálogo continua no ar, mas sem finalizar pedido." />
           <Toggle checked={s.pickup_enabled} onChange={(v) => set('pickup_enabled', v)} label="Retirada no açougue" />
-          <Toggle checked={s.delivery_enabled} onChange={(v) => set('delivery_enabled', v)} label="Entrega" />
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Taxa de entrega (R$)" htmlFor="fee" hint="0 = “a combinar”"><Input id="fee" inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} /></Field>
             <Field label="Pedido mínimo (R$)" htmlFor="min" hint="0 = sem mínimo"><Input id="min" inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} /></Field>
           </div>
           <div>

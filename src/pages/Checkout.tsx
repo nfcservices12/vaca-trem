@@ -131,7 +131,7 @@ export function Checkout() {
         <LuArrowLeft className="size-4" /> Voltar ao carrinho
       </Link>
       <h1 className="font-display text-[44px] font-bold leading-none">Finalizar pedido</h1>
-      <p className="mt-2 text-[15px] text-white/65">Você paga na retirada ou na entrega. Nada é cobrado pelo site.</p>
+      <p className="mt-2 text-[15px] text-white/65">Você paga na retirada, no açougue. Nada é cobrado pelo site.</p>
 
       <form onSubmit={submit} noValidate className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-8 rounded-xl bg-paper p-5 text-ink md:p-8">
@@ -146,8 +146,8 @@ export function Checkout() {
             </div>
           </Step>
 
-          <Step n={2} title="Como quer receber">
-            <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Forma de recebimento">
+          <Step n={2} title={options.length > 1 ? 'Como quer receber' : 'Retirada no açougue'}>
+            {options.length > 1 && <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Forma de recebimento">
               {options.map((o) => {
                 const on = form.fulfillment === o.v;
                 return (
@@ -161,7 +161,7 @@ export function Checkout() {
                   </button>
                 );
               })}
-            </div>
+            </div>}
             {form.fulfillment === 'entrega' ? (
               <>
                 <AddressFields value={addr} onChange={(v) => { setAddr(v); setAddrErrors({}); }} store={cityFromAddress(settings.address)} errors={addrErrors} />
@@ -184,7 +184,7 @@ export function Checkout() {
               })}
             </div>
             {errors.payment && <p className="text-[13px] font-medium text-blood">{errors.payment}</p>}
-            <Field label="Observações do pedido" htmlFor="notes" error={errors.notes} hint="Opcional. Ex.: troco para R$ 100, entregar depois das 17h.">
+            <Field label="Observações do pedido" htmlFor="notes" error={errors.notes} hint="Opcional. Ex.: troco para R$ 100, retiro depois das 17h.">
               <Textarea id="notes" value={form.notes} onChange={(e) => set('notes', e.target.value)} maxLength={500} className="min-h-20" />
             </Field>
           </Step>
