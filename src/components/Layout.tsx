@@ -243,7 +243,10 @@ function Footer() {
       <div className="border-t border-white/10">
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-5 text-[13px] text-white/45">
           <span>© {new Date().getFullYear()} {settings.name}. Preços sujeitos a alteração sem aviso.</span>
-          <a href="#/admin" className="hover:text-white">Área da equipe</a>
+          <span className="flex gap-5">
+            <Link to="/cookies" className="hover:text-white">Política de cookies</Link>
+            <a href="#/admin" className="hover:text-white">Área da equipe</a>
+          </span>
         </div>
       </div>
     </footer>

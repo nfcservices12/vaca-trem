@@ -6,6 +6,7 @@ import { Link, useRoute, useScrollTopOnRoute } from './lib/router';
 import { CartPage } from './pages/Cart';
 import { Catalog } from './pages/Catalog';
 import { Checkout } from './pages/Checkout';
+import { CookieNotice, CookiesPage } from './pages/Cookies';
 import { Home } from './pages/Home';
 import { OrderDone } from './pages/OrderDone';
 import { ProductPage } from './pages/Product';
@@ -37,6 +38,7 @@ export function App() {
   else if (first === 'produto' && second) page = <ProductPage id={second} />;
   else if (first === 'carrinho') page = <CartPage />;
   else if (first === 'finalizar') page = <Checkout />;
+  else if (first === 'cookies') page = <CookiesPage />;
   else if (first === 'pedido' && second) page = <OrderDone code={decodeURIComponent(second)} />;
   else
     page = (
@@ -51,6 +53,7 @@ export function App() {
         <CartProvider>
           <UiProvider>
             <PublicLayout>{page}</PublicLayout>
+            <CookieNotice />
           </UiProvider>
         </CartProvider>
       </StoreProvider>
